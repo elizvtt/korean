@@ -977,6 +977,12 @@
   color: var(--muted);
 }
 
+.secret-lock-status {
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--accent) !important;
+}
+
 .num-wrap {
       display: grid;
       gap: 14px;

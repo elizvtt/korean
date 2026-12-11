@@ -1568,6 +1568,102 @@
 
 const CombinedBackup = (() => {
       const box = () => document.getElementById("combinedBackupBox");
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder();
+      const ENCRYPTION_FORMAT = "korean-progress-aes-gcm";
+      const PBKDF2_ITERATIONS = 250000;
+      let sessionKey = null;
+      let sessionSalt = null;
+      let secretClicks = 0;
+      let secretClickTimer = null;
+
+      function bytesToBase64(bytes) {
+        let binary = "";
+        bytes.forEach((byte) => {
+          binary += String.fromCharCode(byte);
+        });
+        return btoa(binary);
+      }
+
+      function base64ToBytes(value) {
+        const binary = atob(value);
+        return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      }
+
+      async function deriveKey(password, salt) {
+        const passwordKey = await crypto.subtle.importKey(
+          "raw",
+          encoder.encode(password),
+          "PBKDF2",
+          false,
+          ["deriveKey"]
+        );
+        return crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt,
+            iterations: PBKDF2_ITERATIONS,
+            hash: "SHA-256"
+          },
+          passwordKey,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+
+      function passwordPrompt(message) {
+        const password = window.prompt(message);
+        if (!password) {
+          throw new Error("Пароль не введён");
+        }
+        return password;
+      }
+
+      async function getSessionKey() {
+        if (sessionKey) return sessionKey;
+        const password = passwordPrompt("Введите секретный пароль для сохранения:");
+        sessionSalt = crypto.getRandomValues(new Uint8Array(16));
+        sessionKey = await deriveKey(password, sessionSalt);
+        updateLockStatus();
+        return sessionKey;
+      }
+
+      async function getKeyForEnvelope(envelope) {
+        if (sessionKey && sessionSalt && bytesToBase64(sessionSalt) === envelope.salt) {
+          return sessionKey;
+        }
+        const password = passwordPrompt("Введите пароль для расшифровки прогресса:");
+        sessionSalt = base64ToBytes(envelope.salt);
+        sessionKey = await deriveKey(password, sessionSalt);
+        updateLockStatus();
+        return sessionKey;
+      }
+
+      function updateLockStatus() {
+        const status = document.getElementById("backupLockStatus");
+        if (status) {
+          status.textContent = sessionKey ? "🔐 Секретный режим активен" : "🔒 Секретный режим не активирован";
+        }
+      }
+
+      async function secretGate() {
+        secretClicks += 1;
+        clearTimeout(secretClickTimer);
+        secretClickTimer = setTimeout(() => {
+          secretClicks = 0;
+        }, 750);
+
+        if (secretClicks !== 3) return;
+        secretClicks = 0;
+        try {
+          await getSessionKey();
+          showSection("backupSection");
+          showCombinedToast("Секретный режим активирован");
+        } catch (error) {
+          showCombinedToast(error.message);
+        }
+      }
 
       function payload() {
         return {
@@ -1577,31 +1673,58 @@ const CombinedBackup = (() => {
         };
       }
 
-      function sync() {
-        box().value = JSON.stringify(payload(), null, 2);
+      async function encryptedEnvelope() {
+        if (!window.crypto?.subtle) {
+          throw new Error("Шифрование не поддерживается этим браузером");
+        }
+        const key = await getSessionKey();
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const encrypted = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv },
+          key,
+          encoder.encode(JSON.stringify(payload()))
+        );
+        return {
+          format: ENCRYPTION_FORMAT,
+          version: 1,
+          iterations: PBKDF2_ITERATIONS,
+          salt: bytesToBase64(sessionSalt),
+          iv: bytesToBase64(iv),
+          ciphertext: bytesToBase64(new Uint8Array(encrypted))
+        };
       }
 
-      function copy() {
-        sync();
-        box().select();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(box().value).then(() => showCombinedToast("Общий код скопирован"));
-        } else {
-          document.execCommand("copy");
-          showCombinedToast("Общий код скопирован");
+      async function sync() {
+        try {
+          box().value = JSON.stringify(await encryptedEnvelope(), null, 2);
+          return true;
+        } catch (error) {
+          showCombinedToast(error.message);
+          return false;
         }
       }
 
-      function download() {
-        sync();
+      async function copy() {
+        if (!(await sync())) return;
+        box().select();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box().value).then(() => showCombinedToast("Зашифрованный код скопирован"));
+        } else {
+          document.execCommand("copy");
+          showCombinedToast("Зашифрованный код скопирован");
+        }
+      }
+
+      async function download() {
+        if (!(await sync())) return;
         const blob = new Blob([box().value], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "korean-progress.json";
+        link.download = "korean-progress-encrypted.json";
         link.click();
         URL.revokeObjectURL(url);
-        showCombinedToast("Файл прогресса сохранён");
+        showCombinedToast("Зашифрованный файл сохранён");
       }
 
       function upload(event) {
@@ -1615,23 +1738,33 @@ const CombinedBackup = (() => {
         reader.readAsText(file);
       }
 
-      function restore() {
+      async function restore() {
         if (!box().value.trim()) {
-          showCombinedToast("Вставьте общий код прогресса");
+          showCombinedToast("Вставьте зашифрованный код прогресса");
           return;
         }
         try {
-          const data = JSON.parse(box().value.trim());
+          const envelope = JSON.parse(box().value.trim());
+          if (envelope.format !== ENCRYPTION_FORMAT || !envelope.salt || !envelope.iv || !envelope.ciphertext) {
+            throw new Error("Это не защищённый бэкап");
+          }
+          const key = await getKeyForEnvelope(envelope);
+          const decrypted = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: base64ToBytes(envelope.iv) },
+            key,
+            base64ToBytes(envelope.ciphertext)
+          );
+          const data = JSON.parse(decoder.decode(decrypted));
           if (!data.topik || !data.vocab) throw new Error("Нет данных обоих тренажёров");
           TopikApp.restoreState(data.topik);
           VocabApp.restoreState(data.vocab);
           showCombinedToast("Оба прогресса восстановлены");
         } catch (error) {
-          showCombinedToast("Некорректный формат общего бэкапа");
+          showCombinedToast("Неверный пароль или поврежденный бэкап");
         }
       }
 
-      return { sync, copy, download, upload, restore };
+      return { sync, copy, download, upload, restore, secretGate };
     })();
 
     function showCombinedToast(message) {
@@ -1669,4 +1802,5 @@ const CombinedBackup = (() => {
       showCombinedToast(nextTheme === "light" ? "Светлая тема включена" : "Тёмная тема включена");
     }
 
+    document.getElementById("secretBrand").addEventListener("click", CombinedBackup.secretGate);
     document.getElementById("backupSection").addEventListener("transitionend", CombinedBackup.sync);

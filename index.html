@@ -9,7 +9,7 @@
 <body>
   <header class="topbar combined-topbar">
     <div class="topbar-inner">
-      <div class="combined-brand">🇰🇷 Корейский тренажёр</div>
+      <div class="combined-brand" id="secretBrand" title="Корейский тренажёр">🇰🇷 Корейский тренажёр</div>
       <div class="controls-bar">
         <button class="btn-sm" onclick="toggleCombinedTheme()">🌓 Общая тема</button>
       </div>
@@ -615,18 +615,20 @@
   <section class="app-section" id="backupSection" data-app-section>
     <div class="container">
       <div class="combined-backup">
-        <h2>💾 Сохранение обоих тренажёров</h2>
-        <p>Один JSON-файл содержит прогресс грамматики, чек-листа, слов, глаголов и семейного древа.</p>
+        <h2>💾 Защищённое сохранение прогресса</h2>
+        <p>Один зашифрованный JSON-файл содержит прогресс грамматики, чек-листа, слов, глаголов и семейного древа.</p>
+        <p>Пароль хранится только в памяти вкладки и не записывается в файл.</p>
+        <p class="secret-lock-status" id="backupLockStatus">🔒 Секретный режим не активирован</p>
         <div class="controls-bar" style="margin-top: 12px;">
-          <button class="primary" onclick="CombinedBackup.copy()">📋 Скопировать код</button>
-          <button onclick="CombinedBackup.download()">⬇️ Скачать .json</button>
+          <button class="primary" onclick="CombinedBackup.copy()">📋 Скопировать зашифрованный код</button>
+          <button onclick="CombinedBackup.download()">⬇️ Скачать защищённый .json</button>
           <button onclick="document.getElementById('combinedBackupFile').click()">⬆️ Загрузить .json</button>
           <input type="file" id="combinedBackupFile" accept=".json,application/json" style="display:none" onchange="CombinedBackup.upload(event)" />
         </div>
         <textarea id="combinedBackupBox" placeholder="Общий код прогресса появится здесь..."></textarea>
         <div class="controls-bar">
-          <button class="primary" onclick="CombinedBackup.restore()">✅ Восстановить оба прогресса</button>
-          <button onclick="CombinedBackup.sync()">🔄 Обновить код</button>
+          <button class="primary" onclick="CombinedBackup.restore()">✅ Расшифровать и восстановить</button>
+          <button onclick="CombinedBackup.sync()">🔄 Обновить зашифрованный код</button>
         </div>
       </div>
     </div>
