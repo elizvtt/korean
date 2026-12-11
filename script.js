@@ -29,6 +29,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             selectedCat: "all",
             selectedStyle: "all",
             customWords: [],
+            customCategories: [],
             mode: "cards",
             onlyUnlearned: false,
             showPron: true,
@@ -305,8 +306,15 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
 
               const natHtml = nat.supported
                 ? `
-                  <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);">
-                    <div><strong>Корейские (1–99):</strong> <span style="color:var(--ok);font-weight:700;">${nat.fullKr}</span> (перед счётным словом: <span style="color:var(--accent);font-weight:700;">${nat.shortKr}</span>)</div>
+                  <div>
+                    <div class="card-top">
+                      <div>
+                        <div class="pron-text">Корейские числительные</div>
+                        <div class="num-kr-big" style="color:var(--ok);">${nat.fullKr}</div>
+                      </div>
+                      <button class="btn-sm primary" onclick="numeralsModule.say('${nat.fullKr}')">🔊</button>
+                    </div>
+                    <div class="pron-text">Перед счётным словом: <strong>${nat.shortKr}</strong></div>
                     <div class="pron-text">[${nat.pro}]</div>
                     <div class="num-chips">
                       <button class="btn-sm" onclick="numeralsModule.say('${nat.shortKr} 개')">🔊 ${nat.shortKr} 개</button>
@@ -315,20 +323,22 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                     </div>
                   </div>
                 `
-                : `<div class="pron-text" style="margin-top: 8px;">${nat.msg}</div>`;
+                : "";
 
               out.innerHTML = `
-                <div class="num-result-card">
-                  <div class="card-top">
-                    <div>
-                      <div class="pron-text">Число: <strong>${val.toLocaleString("ru-RU")}</strong> — Китайские числительные</div>
-                      <div class="num-kr-big">${sino.kr}</div>
-                      <div class="pron-text">[${sino.pro}]</div>
+                <div class="num-calc-results">
+                  <div class="num-result-card">
+                    <div class="card-top">
+                      <div>
+                        <div class="pron-text">Китайские числительные</div>
+                        <div class="num-kr-big">${sino.kr}</div>
+                        <div class="pron-text">[${sino.pro}]</div>
+                      </div>
+                      <button class="btn-sm primary" onclick="numeralsModule.say('${sino.kr.replace(/\(.*?\)/g, "").trim()}')">🔊</button>
                     </div>
-                    <button class="btn-sm primary" onclick="numeralsModule.say('${sino.kr.replace(/\(.*?\)/g, "").trim()}')">🔊 Озвучить</button>
+                    <div class="pron-text" style="margin-top: 8px;">${sino.breakdown}</div>
                   </div>
-                  <div class="pron-text" style="margin-top: 8px;">${sino.breakdown}</div>
-                  ${natHtml}
+                  ${natHtml ? `<div class="num-result-card">${natHtml}</div>` : ""}
                 </div>
               `;
             }
@@ -392,15 +402,20 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                         <tr><th>Число</th><th>Обычная</th><th>Перед словом</th><th>Звук</th></tr>
                       </thead>
                       <tbody>
-                        <tr><td>1</td><td><strong>하나</strong></td><td><strong>한</strong> [хан]</td><td><button class="btn-sm" onclick="numeralsModule.say('한 개')">🔊</button></td></tr>
-                        <tr><td>2</td><td><strong>둘</strong></td><td><strong>두</strong> [ту]</td><td><button class="btn-sm" onclick="numeralsModule.say('두 개')">🔊</button></td></tr>
-                        <tr><td>3</td><td><strong>셋</strong></td><td><strong>세</strong> [се]</td><td><button class="btn-sm" onclick="numeralsModule.say('세 개')">🔊</button></td></tr>
-                        <tr><td>4</td><td><strong>넷</strong></td><td><strong>네</strong> [не]</td><td><button class="btn-sm" onclick="numeralsModule.say('네 개')">🔊</button></td></tr>
-                        <tr><td>5</td><td><strong>다섯</strong></td><td><strong>다섯</strong> [та-сот]</td><td><button class="btn-sm" onclick="numeralsModule.say('다섯 개')">🔊</button></td></tr>
-                        <tr><td>10</td><td><strong>열</strong></td><td><strong>열</strong> [ёль]</td><td><button class="btn-sm" onclick="numeralsModule.say('열 개')">🔊</button></td></tr>
-                        <tr><td>20</td><td><strong>스물</strong></td><td><strong>스무</strong> [сы-му]</td><td><button class="btn-sm" onclick="numeralsModule.say('스무 살')">🔊</button></td></tr>
+                        <tr><td>1</td><td><strong>하나</strong></td><td><strong>한</strong> [хан]</td><td><button class="btn-sm" onclick="numeralsModule.say('하나')">🔊</button></td></tr>
+                        <tr><td>2</td><td><strong>둘</strong></td><td><strong>두</strong> [ту]</td><td><button class="btn-sm" onclick="numeralsModule.say('둘')">🔊</button></td></tr>
+                        <tr><td>3</td><td><strong>셋</strong></td><td><strong>세</strong> [се]</td><td><button class="btn-sm" onclick="numeralsModule.say('셋')">🔊</button></td></tr>
+                        <tr><td>4</td><td><strong>넷</strong></td><td><strong>네</strong> [не]</td><td><button class="btn-sm" onclick="numeralsModule.say('넷')">🔊</button></td></tr>
+                        <tr><td>5</td><td><strong>다섯</strong></td><td><strong>다섯</strong> [та-сот]</td><td><button class="btn-sm" onclick="numeralsModule.say('다섯')">🔊</button></td></tr>
+                        <tr><td>10</td><td><strong>열</strong></td><td><strong>열</strong> [ёль]</td><td><button class="btn-sm" onclick="numeralsModule.say('열')">🔊</button></td></tr>
+                        <tr><td>20</td><td><strong>스물</strong></td><td><strong>스무</strong> [сы-му]</td><td><button class="btn-sm" onclick="numeralsModule.say('스물')">🔊</button></td></tr>
                         <tr><td>30</td><td><strong>서른</strong></td><td><strong>서른</strong> [со-рын]</td><td><button class="btn-sm" onclick="numeralsModule.say('서른')">🔊</button></td></tr>
+                        <tr><td>40</td><td><strong>마흔</strong></td><td><strong>마흔</strong> [ма-хын]</td><td><button class="btn-sm" onclick="numeralsModule.say('마흔')">🔊</button></td></tr>
                         <tr><td>50</td><td><strong>쉰</strong></td><td><strong>쉰</strong> [свин]</td><td><button class="btn-sm" onclick="numeralsModule.say('쉰')">🔊</button></td></tr>
+                        <tr><td>60</td><td><strong>예순</strong></td><td><strong>예순</strong> [е-сун]</td><td><button class="btn-sm" onclick="numeralsModule.say('예순')">🔊</button></td></tr>
+                        <tr><td>70</td><td><strong>일흔</strong></td><td><strong>일흔</strong> [иль-хын]</td><td><button class="btn-sm" onclick="numeralsModule.say('일흔')">🔊</button></td></tr>
+                        <tr><td>80</td><td><strong>여든</strong></td><td><strong>여든</strong> [ё-дын]</td><td><button class="btn-sm" onclick="numeralsModule.say('여든')">🔊</button></td></tr>
+                        <tr><td>90</td><td><strong>아흔</strong></td><td><strong>아흔</strong> [а-хын]</td><td><button class="btn-sm" onclick="numeralsModule.say('아흔')">🔊</button></td></tr>
                       </tbody>
                     </table>
                   </div>
@@ -474,6 +489,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                 state.selectedCat = d.selectedCat || "all";
                 state.selectedStyle = d.selectedStyle || "all";
                 state.customWords = Array.isArray(d.customWords) ? d.customWords : [];
+                state.customCategories = Array.isArray(d.customCategories) ? d.customCategories : [];
                 state.onlyUnlearned = Boolean(d.onlyUnlearned);
                 state.showPron = d.showPron !== false;
                 state.theme = d.theme === "light" ? "light" : "dark";
@@ -496,6 +512,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                 selectedCat: state.selectedCat,
                 selectedStyle: state.selectedStyle,
                 customWords: state.customWords,
+                customCategories: state.customCategories,
                 onlyUnlearned: state.onlyUnlearned,
                 showPron: state.showPron,
                 theme: state.theme,
@@ -572,7 +589,8 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             bar.innerHTML = "";
             const categories = [
               ...CATEGORIES,
-              { id: "custom", label: "⭐ Мои слова" }
+              { id: "custom", label: "⭐ Мои слова" },
+              ...state.customCategories
             ];
             categories.forEach((c) => {
               const count = c.id === "all" ? getAllCards().length : getAllCards().filter((x) => x.cat === c.id).length;
@@ -587,6 +605,22 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               };
               bar.appendChild(b);
             });
+          }
+
+          function renderCustomCategoryOptions() {
+            const select = document.getElementById("customWordCategory");
+            const previousValue = select.value;
+            const categories = [
+              { id: "custom", label: "⭐ Мои слова" },
+              ...CATEGORIES.filter((category) => category.id !== "all"),
+              ...state.customCategories
+            ];
+            select.innerHTML = categories.map((category) =>
+              `<option value="${escapeHtml(category.id)}">${escapeHtml(category.label)}</option>`
+            ).join("");
+            if (categories.some((category) => category.id === previousValue)) {
+              select.value = previousValue;
+            }
           }
 
           function getRegisterBadgeHtml(reg) {
@@ -668,6 +702,10 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             document.getElementById("verbsPanel").classList.toggle("active", mode === "verbs100");
             document.getElementById("familyTreePanel").classList.toggle("active", mode === "familyTree");
             document.getElementById("numeralsPanel").classList.toggle("active", mode === "numerals");
+
+            if (typeof saveActiveTab === "function") {
+              saveActiveTab("vocabSection", `vocab-${mode}`);
+            }
         
             if (mode === "quiz" || mode === "listen") {
               quizModeType = mode;
@@ -708,7 +746,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               prompt.innerHTML = `<div style="margin-bottom:8px;">${regBadge}</div><button class="primary" onclick="VocabApp.speakKr('${target.kr.replace(/'/g, "\\'")}', false)">🔊 Прослушать</button> <button onclick="VocabApp.speakKr('${target.kr.replace(/'/g, "\\'")}', true)">🐢 Медленно</button>`;
               speakKr(target.kr, false);
             } else {
-              prompt.innerHTML = `<div style="margin-bottom:6px;">${regBadge}</div><div style="font-size:2rem;font-weight:800;color:var(--accent);">${target.emoji} ${target.kr}</div><div class="pron-text">[${target.pron}]</div>`;
+              prompt.innerHTML = `<div style="margin-bottom:6px;">${regBadge}</div><div style="font-size:2rem;font-weight:800;color:var(--accent);">${target.kr}</div><div class="pron-text">[${target.pron}]</div>`;
             }
 
             const optsBox = document.getElementById("quizOptions");
@@ -897,6 +935,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               combo: state.combo,
               learned: state.learned,
               customWords: state.customWords,
+              customCategories: state.customCategories,
               verbIdx: state.verbIdx,
               theme: state.theme
             });
@@ -949,12 +988,15 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               state.combo = Number(d.combo) || 0;
               state.learned = d.learned && typeof d.learned === "object" ? d.learned : {};
               state.customWords = Array.isArray(d.customWords) ? d.customWords : [];
+              state.customCategories = Array.isArray(d.customCategories) ? d.customCategories : [];
               state.verbIdx = Number(d.verbIdx) || 0;
               state.theme = d.theme === "light" ? "light" : "dark";
               document.body.classList.toggle("light", state.theme === "light");
               saveState();
               renderCards();
               renderVerbStage();
+              renderCategories();
+              renderCustomCategoryOptions();
               showToast("Прогресс восстановлен!");
             } catch (e) {
               showToast("Некорректный формат кода");
@@ -973,6 +1015,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             state.selectedCat = data.selectedCat || "all";
             state.selectedStyle = data.selectedStyle || "all";
             state.customWords = Array.isArray(data.customWords) ? data.customWords : [];
+            state.customCategories = Array.isArray(data.customCategories) ? data.customCategories : [];
             state.onlyUnlearned = Boolean(data.onlyUnlearned);
             state.showPron = data.showPron !== false;
             state.theme = data.theme === "light" ? "light" : "dark";
@@ -986,10 +1029,13 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             renderCards();
             renderVerbStage();
             renderSprint();
+            renderCategories();
+            renderCustomCategoryOptions();
           }
 
           loadState();
           renderCategories();
+          renderCustomCategoryOptions();
           renderCards();
           renderSprint();
           updateStats();
@@ -1030,6 +1076,45 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             showToast("Слово добавлено");
           }
 
+          function addCustomCategory() {
+            const name = document.getElementById("customCategoryName").value.trim();
+            const emoji = document.getElementById("customCategoryEmoji").value.trim() || "📁";
+            if (!name) {
+              showToast("Введите название категории");
+              return;
+            }
+
+            const existingCategories = [
+              ...CATEGORIES,
+              { id: "custom", label: "⭐ Мои слова" },
+              ...state.customCategories
+            ];
+            const normalizedName = name.toLocaleLowerCase();
+            if (existingCategories.some((category) => {
+              const categoryName = category.name || category.label.replace(/^\S+\s*/, "");
+              return categoryName.toLocaleLowerCase() === normalizedName;
+            })) {
+              showToast("Такая категория уже существует");
+              return;
+            }
+
+            const id = `category_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            state.customCategories.push({
+              id,
+              name,
+              label: `${emoji} ${name}`
+            });
+            state.selectedCat = id;
+            saveState();
+            renderCategories();
+            renderCustomCategoryOptions();
+            document.getElementById("customWordCategory").value = id;
+            document.getElementById("customCategoryName").value = "";
+            document.getElementById("customCategoryEmoji").value = "📁";
+            renderCards();
+            showToast("Категория добавлена");
+          }
+
           function deleteCustomWord(id) {
             if (!window.confirm("Удалить это слово?")) return;
             state.customWords = state.customWords.filter((word) => word.id !== id);
@@ -1057,6 +1142,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
         nextVerb,
         markCurrentVerbLearned,
         addCustomWord,
+        addCustomCategory,
         deleteCustomWord,
         getState,
         restoreState,
@@ -1792,13 +1878,44 @@ const CombinedBackup = (() => {
       showCombinedToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
+    const ACTIVE_TAB_STORAGE_KEY = "kr_combined_active_tab_v1";
+
+    function saveActiveTab(section, activeNav = "") {
+      try {
+        localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, JSON.stringify({ section, activeNav }));
+      } catch (error) {
+        showCombinedToast("Не удалось сохранить открытую вкладку");
+      }
+    }
+
+    function restoreActiveTab() {
+      let savedTab;
+      try {
+        savedTab = JSON.parse(localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) || "null");
+      } catch (error) {
+        localStorage.removeItem(ACTIVE_TAB_STORAGE_KEY);
+        return;
+      }
+
+      if (!savedTab || !document.getElementById(savedTab.section)) return;
+      if (savedTab.activeNav?.startsWith("topik-")) {
+        showTopikView(savedTab.activeNav.slice("topik-".length));
+      } else if (savedTab.activeNav?.startsWith("vocab-")) {
+        showVocabMode(savedTab.activeNav.slice("vocab-".length));
+      } else {
+        showSection(savedTab.section, savedTab.activeNav);
+      }
+    }
+
     function showSection(section, activeNav = "") {
       document.querySelectorAll("[data-app-section]").forEach((element) => {
         element.classList.toggle("active", element.id === section);
       });
       document.querySelectorAll("[data-section]").forEach((button) => {
-        button.classList.toggle("active", Boolean(activeNav) && button.dataset.nav === activeNav);
+        const isPrimaryVocabNav = activeNav.startsWith("vocab-") && button.dataset.nav === "vocab-cards";
+        button.classList.toggle("active", button.dataset.nav === activeNav || isPrimaryVocabNav);
       });
+      saveActiveTab(section, activeNav);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1827,3 +1944,4 @@ const CombinedBackup = (() => {
 
     document.getElementById("secretBrand").addEventListener("click", CombinedBackup.secretGate);
     document.getElementById("backupSection").addEventListener("transitionend", CombinedBackup.sync);
+    restoreActiveTab();

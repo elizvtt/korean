@@ -17,11 +17,11 @@
   </header>
 
   <nav class="global-nav" aria-label="Разделы тренажёра">
-    <button class="active" data-section="topikSection" data-nav="topik-all" onclick="showTopikView('all')">📖 Грамматика и 6 недель</button>
-    <button data-section="topikSection" data-nav="topik-checklist" onclick="showTopikView('checklist')">📋 Чек-лист TOPIK I</button>
-    <button data-section="vocabSection" data-nav="vocab-cards" onclick="showVocabMode('cards')">🃏 Слова и 100 глаголов</button>
+    <button class="active" data-section="topikSection" data-nav="topik-all" onclick="showTopikView('all')" title="Грамматика и 6 недель">📖 <span class="global-nav-label">Грамматика и 6 недель</span></button>
+    <button data-section="topikSection" data-nav="topik-checklist" onclick="showTopikView('checklist')" title="Чек-лист TOPIK I">📋 <span class="global-nav-label">Чек-лист TOPIK I</span></button>
+    <button data-section="vocabSection" data-nav="vocab-cards" onclick="showVocabMode('cards')" title="Слова и 100 глаголов">🃏 <span class="global-nav-label">Слова и 100 глаголов</span></button>
     <!-- <button data-section="vocabSection" onclick="showVocabMode('familyTree')">🌳 Семейное древо</button> -->
-    <button data-section="backupSection" data-nav="backup" onclick="showSection('backupSection', 'backup')">💾 Сохранение</button>
+    <button data-section="backupSection" data-nav="backup" onclick="showSection('backupSection', 'backup')" title="Сохранение">💾 <span class="global-nav-label">Сохранение</span></button>
   </nav>
 
 
@@ -586,16 +586,7 @@
           </label>
           <label>
             Категория
-            <select id="customWordCategory">
-              <option value="custom">⭐ Мои слова</option>
-              <option value="intro">👋 Знакомство</option>
-              <option value="family">👨‍👩‍👧‍👦 Семья</option>
-              <option value="food">🍜 Еда</option>
-              <option value="shopping">🛍️ Покупки</option>
-              <option value="transport">🚇 Транспорт</option>
-              <option value="weather">☀️ Погода</option>
-              <option value="routine">⏰ Распорядок</option>
-            </select>
+            <select id="customWordCategory"></select>
           </label>
           <label>
             Стиль
@@ -615,6 +606,17 @@
             <input type="text" id="customWordTip" placeholder="Пример или пояснение" maxlength="180" />
           </label>
           <button class="primary" type="button" onclick="VocabApp.addCustomWord()">Добавить слово</button>
+        </div>
+        <div class="custom-category-form">
+          <label>
+            Новая категория
+            <input type="text" id="customCategoryName" placeholder="Например: Работа" maxlength="40" />
+          </label>
+          <label>
+            Эмодзи
+            <input type="text" id="customCategoryEmoji" value="📁" maxlength="8" />
+          </label>
+          <button type="button" onclick="VocabApp.addCustomCategory()">Добавить категорию</button>
         </div>
       </details>
       <div class="cards-grid" id="cardsGrid"></div>
@@ -662,7 +664,6 @@
     <section class="panel" id="numeralsPanel">
       <div class="card-top">
         <h2>🔢 Корейские и китайские числительные + калькулятор</h2>
-        <span class="pill accent">Sino & Native + Counters</span>
       </div>
       <p class="pron-text" style="margin-top: 6px;">
         Введи число до <strong>999 999 999</strong>, чтобы увидеть китайские и корейские числительные, разбор разрядов и примеры со счётными словами.

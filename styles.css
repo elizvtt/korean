@@ -209,6 +209,45 @@
       max-width: 340px;
     }
 
+    .custom-category-form {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 110px auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .custom-category-form label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .custom-category-form input {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      background: var(--card-deep);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font: inherit;
+    }
+
+    @media (max-width: 620px) {
+      .custom-category-form {
+        grid-template-columns: minmax(0, 1fr) 90px;
+      }
+
+      .custom-category-form button {
+        grid-column: 1 / -1;
+      }
+    }
+
     textarea {
       width: 100%;
       min-height: 110px;
@@ -645,8 +684,43 @@
     }
 
     @media (max-width: 620px) {
+      .num-grid-2 {
+        gap: 8px;
+      }
+
+      .num-grid-2 .num-box {
+        padding: 10px;
+      }
+
+      .num-grid-2 .num-box h3 {
+        font-size: 0.86rem;
+      }
+
+      .num-grid-2 .num-box .pron-text {
+        font-size: 0.76rem;
+      }
+
+      .num-grid-2 .num-table {
+        font-size: 0.76rem;
+      }
+
+      .match-game {
+        padding: 10px;
+      }
+
       .match-columns {
-        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .match-column {
+        gap: 6px;
+      }
+
+      .match-card {
+        min-height: 64px;
+        padding: 7px;
+        font-size: 0.78rem;
+        overflow-wrap: anywhere;
       }
     }
 
@@ -1099,6 +1173,9 @@
 .global-nav button {
   white-space: nowrap;
 }
+.global-nav-label {
+  margin-left: 4px;
+}
 .global-nav button.active {
   background: var(--accent);
   color: #091322;
@@ -1109,6 +1186,20 @@
 }
 .app-section.active {
   display: block;
+}
+
+@media (max-width: 620px) {
+  .global-nav {
+    padding: 0 10px;
+  }
+
+  .global-nav button {
+    padding: 7px 10px;
+  }
+
+  .global-nav-label {
+    display: none;
+  }
 }
 .app-toolbar {
   display: flex;
@@ -1145,15 +1236,17 @@
 
     .num-grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: 1fr;
       gap: 14px;
     }
 
     .num-box {
+      min-width: 0;
       background: var(--card-deep);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
+      overflow-x: auto;
     }
 
     .num-box h3 {
@@ -1211,6 +1304,17 @@
       padding: 12px;
     }
 
+    .num-calc-results {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .num-calc-results .num-result-card {
+      min-width: 0;
+      margin-top: 12px;
+    }
+
     .num-kr-big {
       font-size: 1.45rem;
       font-weight: 800;
@@ -1222,4 +1326,33 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .num-calc-results {
+        gap: 8px;
+      }
+
+      .num-calc-results .num-result-card {
+        padding: 10px;
+      }
+
+      .num-calc-results .card-top {
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .num-calc-results .num-kr-big {
+        font-size: 1.1rem;
+        overflow-wrap: anywhere;
+      }
+
+      .num-calc-results .pron-text,
+      .num-calc-results .num-chips {
+        font-size: 0.76rem;
+      }
+
+      .num-calc-results .num-chips {
+        gap: 4px;
+      }
     }
