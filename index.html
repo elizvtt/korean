@@ -17,11 +17,11 @@
   </header>
 
   <nav class="global-nav" aria-label="Разделы тренажёра">
-    <button class="active" data-section="topikSection" onclick="showTopikView('all')">📖 Грамматика и 6 недель</button>
-    <button data-section="topikSection" onclick="showTopikView('checklist')">📋 Чек-лист TOPIK I</button>
-    <button data-section="vocabSection" onclick="showVocabMode('cards')">🃏 Слова и 100 глаголов</button>
+    <button class="active" data-section="topikSection" data-nav="topik-all" onclick="showTopikView('all')">📖 Грамматика и 6 недель</button>
+    <button data-section="topikSection" data-nav="topik-checklist" onclick="showTopikView('checklist')">📋 Чек-лист TOPIK I</button>
+    <button data-section="vocabSection" data-nav="vocab-cards" onclick="showVocabMode('cards')">🃏 Слова и 100 глаголов</button>
     <!-- <button data-section="vocabSection" onclick="showVocabMode('familyTree')">🌳 Семейное древо</button> -->
-    <button data-section="backupSection" onclick="showSection('backupSection')">💾 Сохранение</button>
+    <button data-section="backupSection" data-nav="backup" onclick="showSection('backupSection', 'backup')">💾 Сохранение</button>
   </nav>
 
 
@@ -38,6 +38,17 @@
           <button class="btn-sm primary" onclick="TopikApp.toggleTimer()">▶ Фокус</button>
           <button class="btn-sm" onclick="TopikApp.resetTimer()">↺</button>
           <button class="btn-sm" onclick="TopikApp.jumpRandomLesson()">🎲 Квест</button>
+        </div>
+      </div>
+
+      <div class="curriculum-nav" id="curriculumNav">
+        <div class="curriculum-nav-row">
+          <span class="curriculum-nav-label">Недели:</span>
+          <div class="curriculum-nav-buttons" id="weekNav"></div>
+        </div>
+        <div class="curriculum-nav-row" id="dayNavRow" hidden>
+          <span class="curriculum-nav-label">Дни:</span>
+          <div class="curriculum-nav-buttons" id="dayNav"></div>
         </div>
       </div>
       

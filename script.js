@@ -1386,6 +1386,76 @@
             if (doneEl) doneEl.textContent = `Решено: ${solvedCount} / 240`;
           }
 
+          function buildCurriculumNav() {
+            const weekNav = document.getElementById("weekNav");
+            const dayNav = document.getElementById("dayNav");
+            if (!weekNav || !dayNav) return;
+
+            const allButton = document.createElement("button");
+            allButton.dataset.week = "all";
+            allButton.textContent = "Все";
+            allButton.onclick = () => jumpToWeek("all");
+            weekNav.appendChild(allButton);
+
+            for (let week = 1; week <= 6; week += 1) {
+              const button = document.createElement("button");
+              button.dataset.week = `week-${week}`;
+              button.textContent = `Неделя ${week}`;
+              button.onclick = () => jumpToWeek(`week-${week}`);
+              weekNav.appendChild(button);
+            }
+
+            LESSON_META.forEach((lesson) => {
+              const button = document.createElement("button");
+              const match = lesson.id.match(/^w(\d)_d(\d)$/);
+              if (!match) return;
+              button.dataset.week = `week-${match[1]}`;
+              button.dataset.day = lesson.id;
+              button.textContent = `День ${match[2]}`;
+              button.onclick = () => jumpToDay(lesson.id);
+              dayNav.appendChild(button);
+            });
+          }
+
+          function updateCurriculumNav(target) {
+            const nav = document.getElementById("curriculumNav");
+            const dayRow = document.getElementById("dayNavRow");
+            if (!nav || !dayRow) return;
+
+            const checklist = target === "checklist";
+            nav.hidden = checklist;
+            document.querySelectorAll("#weekNav button").forEach((button) => {
+              button.classList.toggle("active", !checklist && button.dataset.week === target);
+            });
+
+            const selectedWeek = target.startsWith("week-") ? target : "";
+            dayRow.hidden = !selectedWeek;
+            document.querySelectorAll("#dayNav button").forEach((button) => {
+              button.hidden = button.dataset.week !== selectedWeek;
+              button.classList.remove("active");
+            });
+          }
+
+          function jumpToWeek(target) {
+            filterView(target);
+            const element = target === "all"
+              ? document.getElementById("curriculumContainer")
+              : document.getElementById(target);
+            if (element) element.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+
+          function jumpToDay(dayId) {
+            const match = dayId.match(/^w(\d)_d(\d)$/);
+            if (!match) return;
+            const week = `week-${match[1]}`;
+            filterView(week);
+            document.querySelectorAll("#dayNav button").forEach((button) => {
+              button.classList.toggle("active", button.dataset.day === dayId);
+            });
+            const element = document.getElementById(dayId);
+            if (element) element.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+
           function filterView(target) {
             document.querySelectorAll(".tab-btn").forEach((btn) => {
               btn.classList.toggle("active", btn.dataset.target === target);
@@ -1393,6 +1463,7 @@
 
             const checklistSec = document.getElementById("topikChecklist");
             const mainSec = document.getElementById("curriculumContainer");
+            updateCurriculumNav(target);
 
             if (checklistSec) checklistSec.classList.remove("active");
             if (mainSec) mainSec.classList.remove("hidden");
@@ -1549,6 +1620,8 @@
           }
 
           loadState();
+          buildCurriculumNav();
+          updateCurriculumNav("all");
           buildExercises();
           buildChecklist();
           renderTimer();
@@ -1563,6 +1636,8 @@
         setTheme,
         getState,
         restoreState,
+        jumpToWeek,
+        jumpToDay,
       };
     })();
 
@@ -1775,23 +1850,23 @@ const CombinedBackup = (() => {
       showCombinedToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
-    function showSection(section) {
+    function showSection(section, activeNav = "") {
       document.querySelectorAll("[data-app-section]").forEach((element) => {
         element.classList.toggle("active", element.id === section);
       });
       document.querySelectorAll("[data-section]").forEach((button) => {
-        button.classList.toggle("active", button.dataset.section === section);
+        button.classList.toggle("active", Boolean(activeNav) && button.dataset.nav === activeNav);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function showTopikView(view) {
-      showSection("topikSection");
+      showSection("topikSection", `topik-${view}`);
       TopikApp.filterView(view);
     }
 
     function showVocabMode(mode) {
-      showSection("vocabSection");
+      showSection("vocabSection", `vocab-${mode}`);
       VocabApp.setMode(mode);
     }
 

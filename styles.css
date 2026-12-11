@@ -732,6 +732,61 @@
       margin-bottom: 28px;
     }
 
+    .curriculum-nav {
+      position: sticky;
+      top: 74px;
+      z-index: 20;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    }
+
+    .curriculum-nav-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .curriculum-nav-row + .curriculum-nav-row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .curriculum-nav-label {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .curriculum-nav-buttons {
+      display: flex;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .curriculum-nav button {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    .curriculum-nav button.active {
+      background: var(--accent);
+      color: #091322;
+      border-color: var(--accent);
+    }
+
+    .week-block,
+    .lesson-card {
+      scroll-margin-top: 170px;
+    }
+
     .week-banner {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.14));
       border: 1px solid var(--border);
