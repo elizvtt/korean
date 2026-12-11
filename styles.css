@@ -148,6 +148,51 @@
       margin-bottom: 16px;
     }
 
+    .custom-word-form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .custom-word-form summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .custom-word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    .custom-word-grid label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .custom-word-grid input,
+    .custom-word-grid select {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      background: var(--card-deep);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font: inherit;
+    }
+
+    .custom-word-tip {
+      grid-column: span 2;
+    }
+
     input[type="text"], textarea {
       background: var(--card-deep);
       color: var(--text);
@@ -391,9 +436,38 @@
     .tree-node-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       font-weight: 700;
+    }
+
+    .tree-emoji {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 12px;
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      font-size: 1.65rem;
+    }
+
+    .tree-variants {
+      display: grid;
+      gap: 6px;
+      margin: 9px 0;
+    }
+
+    .tree-variant {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 8px;
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 9px;
     }
 
     .tree-sub {
@@ -785,6 +859,31 @@
     .week-block,
     .lesson-card {
       scroll-margin-top: 170px;
+    }
+
+    .extended-example {
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .extended-example strong {
+      color: var(--accent);
+    }
+
+    .extended-example-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .extended-lesson-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
     }
 
     .week-banner {

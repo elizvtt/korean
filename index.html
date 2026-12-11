@@ -510,6 +510,7 @@
         </article>
       </section>
     </main>
+
     </div>
   </section>
 
@@ -567,6 +568,55 @@
           <button class="btn-sm" id="onlyUnlearnedBtn" onclick="VocabApp.toggleOnlyUnlearned()">Только невыученные: ВЫКЛ</button>
         </div>
       </div>
+
+      <details class="custom-word-form">
+        <summary>➕ Добавить своё слово</summary>
+        <div class="custom-word-grid">
+          <label>
+            Корейское слово
+            <input type="text" id="customWordKr" placeholder="예: 사랑" maxlength="80" />
+          </label>
+          <label>
+            Чтение
+            <input type="text" id="customWordPron" placeholder="예: са-ран" maxlength="120" />
+          </label>
+          <label>
+            Перевод
+            <input type="text" id="customWordRu" placeholder="예: Любовь" maxlength="120" />
+          </label>
+          <label>
+            Категория
+            <select id="customWordCategory">
+              <option value="custom">⭐ Мои слова</option>
+              <option value="intro">👋 Знакомство</option>
+              <option value="family">👨‍👩‍👧‍👦 Семья</option>
+              <option value="food">🍜 Еда</option>
+              <option value="shopping">🛍️ Покупки</option>
+              <option value="transport">🚇 Транспорт</option>
+              <option value="weather">☀️ Погода</option>
+              <option value="routine">⏰ Распорядок</option>
+            </select>
+          </label>
+          <label>
+            Стиль
+            <select id="customWordRegister">
+              <option value="neutral">📌 Нейтральный</option>
+              <option value="polite">🙂 Вежливый</option>
+              <option value="official">🏛️ Официальный</option>
+              <option value="casual">💬 Разговорный</option>
+            </select>
+          </label>
+          <label>
+            Эмодзи
+            <input type="text" id="customWordEmoji" value="⭐" maxlength="8" />
+          </label>
+          <label class="custom-word-tip">
+            Подсказка
+            <input type="text" id="customWordTip" placeholder="Пример или пояснение" maxlength="180" />
+          </label>
+          <button class="primary" type="button" onclick="VocabApp.addCustomWord()">Добавить слово</button>
+        </div>
+      </details>
       <div class="cards-grid" id="cardsGrid"></div>
     </div>
 
@@ -650,7 +700,7 @@
   <div class="toast" id="vocabToast"></div>
   <div class="toast" id="combinedToast"></div>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   
 
   
