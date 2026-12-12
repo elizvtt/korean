@@ -760,7 +760,7 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               fillDays(true);
               setMode("exact");
             });
-            [["ct-speak-norm", 0.95], ["ct-speak-slow", 0.65]].forEach(([id, rate]) => {
+            [["ct-speak-norm", 0.95], ["ct-speak-slow", 0.45]].forEach(([id, rate]) => {
               document.getElementById(id).addEventListener("click", () => {
                 const text = document.getElementById("ct-kr-out").textContent;
                 if (!text) return;
