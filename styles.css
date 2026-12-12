@@ -377,18 +377,6 @@
       gap: 6px;
     }
 
-    .card-registers {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .card-registers .btn-sm.active {
-      background: var(--accent);
-      color: #091322;
-      border-color: var(--accent);
-    }
-
     .panel {
       display: none;
       background: var(--card);
@@ -1366,5 +1354,115 @@
 
       .num-calc-results .num-chips {
         gap: 4px;
+      }
+    }
+
+    .ct-header,
+    .ct-tabs,
+    .ct-quick,
+    .ct-audio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ct-header {
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .ct-header h2 {
+      font-size: 1.15rem;
+    }
+
+    .ct-tabs {
+      margin-bottom: 14px;
+    }
+
+    .ct-tab.active {
+      background: var(--accent);
+      color: #091322;
+      border-color: var(--accent);
+    }
+
+    .ct-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ct-field {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .ct-field input,
+    .ct-field select {
+      width: 100%;
+      min-width: 0;
+      background: var(--card-deep);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font: inherit;
+    }
+
+    .ct-quick {
+      margin: 4px 0 14px;
+    }
+
+    .ct-result {
+      display: grid;
+      gap: 7px;
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .ct-kr {
+      color: var(--accent);
+      font-size: 1.35rem;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .ct-pron {
+      color: var(--muted);
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+    }
+
+    .ct-ru {
+      font-weight: 700;
+    }
+
+    .ct-breakdown {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .ct-note {
+      min-height: 1.2em;
+      color: var(--warn);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 620px) {
+      .ct-header {
+        align-items: flex-start;
+      }
+
+      .ct-kr {
+        font-size: 1.15rem;
       }
     }

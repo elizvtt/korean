@@ -541,6 +541,7 @@
       <button class="mode-btn" data-mode="verbs100" onclick="VocabApp.setMode('verbs100')">🏃 100 глаголов</button>
       <button class="mode-btn" data-mode="familyTree" onclick="VocabApp.setMode('familyTree')">🌳 Семейное древо</button>
       <button class="mode-btn" data-mode="numerals" onclick="VocabApp.setMode('numerals')">🔢 Числительные</button>
+      <button class="mode-btn" data-mode="calendar" onclick="VocabApp.setMode('calendar')">📅 Конструктор дат</button>
     </div>
 
     <!-- Категории, стиль речи и поиск -->
@@ -669,6 +670,98 @@
         Введи число до <strong>999 999 999</strong>, чтобы увидеть китайские и корейские числительные, разбор разрядов и примеры со счётными словами.
       </p>
       <div class="num-wrap" id="numeralsContent"></div>
+    </section>
+
+    <section class="panel calendar-trainer" id="calendarTrainerPanel" aria-labelledby="ct-heading">
+      <div class="ct-header">
+        <h2 id="ct-heading">📅 Конструктор дат и времени</h2>
+        <button type="button" id="ct-random-btn" class="btn-sm">🎲 Случайная дата</button>
+      </div>
+
+      <div class="ct-tabs" role="group" aria-label="Режим конструктора">
+        <button type="button" class="ct-tab active" data-mode="exact" aria-pressed="true">Точная дата</button>
+        <button type="button" class="ct-tab" data-mode="relative" aria-pressed="false">Относительное время</button>
+      </div>
+
+      <div id="ct-exact-controls" class="ct-grid">
+        <label class="ct-field">
+          <span>Год (년)</span>
+          <input type="number" id="ct-year" value="2026" min="1" max="9999" />
+        </label>
+        <label class="ct-field">
+          <span>Месяц (월)</span>
+          <select id="ct-month">
+            <option value="1">1월 (Январь)</option>
+            <option value="2">2월 (Февраль)</option>
+            <option value="3">3월 (Март)</option>
+            <option value="4">4월 (Апрель)</option>
+            <option value="5">5월 (Май)</option>
+            <option value="6">6월 (Июнь)</option>
+            <option value="7">7월 (Июль)</option>
+            <option value="8">8월 (Август)</option>
+            <option value="9">9월 (Сентябрь)</option>
+            <option value="10">10월 (Октябрь)</option>
+            <option value="11">11월 (Ноябрь)</option>
+            <option value="12" selected>12월 (Декабрь)</option>
+          </select>
+        </label>
+        <label class="ct-field">
+          <span>Число (일)</span>
+          <select id="ct-day"></select>
+        </label>
+        <label class="ct-field">
+          <span>День недели</span>
+          <select id="ct-weekday">
+            <option value="">— без дня —</option>
+            <option value="월요일">월요일 (Пн)</option>
+            <option value="화요일">화요일 (Вт)</option>
+            <option value="수요일">수요일 (Ср)</option>
+            <option value="목요일">목요일 (Чт)</option>
+            <option value="금요일">금요일 (Пт)</option>
+            <option value="토요일" selected>토요일 (Сб)</option>
+            <option value="일요일">일요일 (Вс)</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="ct-relative-controls" class="ct-grid hidden">
+        <label class="ct-field">
+          <span>Период</span>
+          <select id="ct-rel-modifier">
+            <option value="last">Прошлый (지난)</option>
+            <option value="this" selected>Этот / настоящий (이번)</option>
+            <option value="next">Следующий / будущий (다음)</option>
+          </select>
+        </label>
+        <label class="ct-field">
+          <span>Единица</span>
+          <select id="ct-rel-unit">
+            <option value="week">Неделя (주)</option>
+            <option value="month" selected>Месяц (달)</option>
+            <option value="year">Год (해 / 년)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="ct-quick" aria-label="Быстрые относительные даты">
+        <button type="button" class="btn-sm" data-shift="-2">그저께 · Позавчера</button>
+        <button type="button" class="btn-sm" data-shift="-1">어제 · Вчера</button>
+        <button type="button" class="btn-sm" data-shift="0">오늘 · Сегодня</button>
+        <button type="button" class="btn-sm" data-shift="1">내일 · Завтра</button>
+        <button type="button" class="btn-sm" data-shift="2">모레 · Послезавтра</button>
+      </div>
+
+      <div class="ct-result" aria-live="polite">
+        <div id="ct-kr-out" class="ct-kr"></div>
+        <div id="ct-pron-out" class="ct-pron"></div>
+        <div id="ct-ru-out" class="ct-ru"></div>
+        <div id="ct-breakdown-out" class="ct-breakdown"></div>
+        <div class="ct-audio-bar">
+          <button type="button" id="ct-speak-slow" class="btn-sm">🐢 Медленно</button>
+          <button type="button" id="ct-speak-norm" class="btn-sm primary">🔊 Озвучить</button>
+        </div>
+        <div id="ct-note-out" class="ct-note"></div>
+      </div>
     </section>
     </div>
   </section>

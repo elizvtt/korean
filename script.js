@@ -83,6 +83,14 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             renderCards();
           }
 
+          function cycleCardRegister(cardId) {
+            const card = getAllCards().find((item) => item.id === cardId);
+            if (!card) return;
+            const registers = Object.keys(card.forms);
+            const activeIndex = registers.indexOf(getActiveForm(card, state.selectedRegs).regKey);
+            selectCardRegister(cardId, registers[(activeIndex + 1) % registers.length]);
+          }
+
           function escapeHtml(value) {
             return String(value)
               .replaceAll("&", "&amp;")
@@ -512,6 +520,268 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             return { render, updateCalc, setPreset, say };
           })();
 
+          const calendarTrainerModule = (() => {
+            const months = {
+              1: { kr: "일월", pron: "и-руоль", ru: "января" },
+              2: { kr: "이월", pron: "и-уоль", ru: "февраля" },
+              3: { kr: "삼월", pron: "са-муоль", ru: "марта" },
+              4: { kr: "사월", pron: "са-уоль", ru: "апреля" },
+              5: { kr: "오월", pron: "о-уоль", ru: "мая" },
+              6: { kr: "유월", pron: "ю-уоль", ru: "июня", note: "Исключение: 6월 читается 유월, а не 육월." },
+              7: { kr: "칠월", pron: "чхи-руоль", ru: "июля" },
+              8: { kr: "팔월", pron: "пха-руоль", ru: "августа" },
+              9: { kr: "구월", pron: "ку-уоль", ru: "сентября" },
+              10: { kr: "시월", pron: "си-уоль", ru: "октября", note: "Исключение: 10월 читается 시월, а не 십월." },
+              11: { kr: "십일월", pron: "си-би-руоль", ru: "ноября" },
+              12: { kr: "십이월", pron: "си-би-уоль", ru: "декабря" }
+            };
+            const weekdays = {
+              "월요일": { pron: "уо-рё-иль", ru: "Понедельник" },
+              "화요일": { pron: "хуа-ё-иль", ru: "Вторник" },
+              "수요일": { pron: "су-ё-иль", ru: "Среда" },
+              "목요일": { pron: "мо-гё-иль", ru: "Четверг" },
+              "금요일": { pron: "кы-мё-иль", ru: "Пятница" },
+              "토요일": { pron: "тхо-ё-иль", ru: "Суббота" },
+              "일요일": { pron: "и-рё-иль", ru: "Воскресенье" }
+            };
+            const dayWords = {
+              "-2": { kr: "그저께", pron: "кы-джо-кке", ru: "Позавчера" },
+              "-1": { kr: "어제", pron: "о-дже", ru: "Вчера" },
+              "0": { kr: "오늘", pron: "о-ныль", ru: "Сегодня" },
+              "1": { kr: "내일", pron: "нэ-иль", ru: "Завтра" },
+              "2": { kr: "모레", pron: "мо-рэ", ru: "Послезавтра" }
+            };
+            const datePronunciations = [
+              "и-риль", "и-иль", "са-миль", "са-иль", "о-иль", "ю-гиль", "чхи-риль", "пха-риль", "ку-иль",
+              "си-биль", "си-би-риль", "си-би-иль", "сип-сса-миль", "сип-сса-иль", "си-бо-иль", "сим-нью-гиль",
+              "сип-чхи-риль", "сип-пха-риль", "сип-кку-иль", "и-си-биль", "и-си-би-риль", "и-си-би-иль",
+              "и-сип-сса-миль", "и-сип-сса-иль", "и-си-бо-иль", "и-сим-нью-гиль", "и-сип-чхи-риль",
+              "и-сип-пха-риль", "и-сип-кку-иль", "сам-си-биль", "сам-си-би-риль"
+            ];
+            const yearInput = document.getElementById("ct-year");
+            const monthInput = document.getElementById("ct-month");
+            const dayInput = document.getElementById("ct-day");
+            const weekdayInput = document.getElementById("ct-weekday");
+            const relativeControls = document.getElementById("ct-relative-controls");
+            const exactControls = document.getElementById("ct-exact-controls");
+            const numberUnits = [
+              { value: 1000, kr: "천", pron: "чхон" },
+              { value: 100, kr: "백", pron: "пэк" },
+              { value: 10, kr: "십", pron: "сип" }
+            ];
+            let mode = "exact";
+            let selectedDayWord = null;
+
+            function numberToSino(value) {
+              let remaining = value;
+              let kr = "";
+              const pron = [];
+              numberUnits.forEach((unit) => {
+                const digit = Math.floor(remaining / unit.value);
+                if (!digit) return;
+                kr += (digit === 1 ? "" : SINO_DIGITS[digit]) + unit.kr;
+                pron.push((digit === 1 ? "" : SINO_PRO[digit] + "-") + unit.pron);
+                remaining %= unit.value;
+              });
+              if (remaining) {
+                kr += SINO_DIGITS[remaining];
+                pron.push(SINO_PRO[remaining]);
+              }
+              return { kr, pron: pron.join("-") };
+            }
+
+            function explainSinoNumber(value) {
+              let remaining = value;
+              const parts = [];
+              numberUnits.forEach((unit) => {
+                const digit = Math.floor(remaining / unit.value);
+                if (!digit) return;
+                const koreanPart = `${digit === 1 ? "" : SINO_DIGITS[digit]}${unit.kr}`;
+                parts.push(`${koreanPart} (${(digit * unit.value).toLocaleString("ru-RU")})`);
+                remaining %= unit.value;
+              });
+              if (remaining) parts.push(`${SINO_DIGITS[remaining]} (${remaining})`);
+              return parts.join(" + ");
+            }
+
+            function daysInMonth(year, month) {
+              if (month === 2) {
+                const leap = year % 400 === 0 || (year % 4 === 0 && year % 100 !== 0);
+                return leap ? 29 : 28;
+              }
+              return [4, 6, 9, 11].includes(month) ? 30 : 31;
+            }
+
+            function makeUtcDate(year, month, day) {
+              const date = new Date(0);
+              date.setUTCHours(0, 0, 0, 0);
+              date.setUTCFullYear(year, month - 1, day);
+              return date;
+            }
+
+            function fillDays(updateWeekday) {
+              const year = Number(yearInput.value);
+              const month = Number(monthInput.value);
+              const oldDay = Number(dayInput.value) || 1;
+              const count = year >= 1 && year <= 9999 ? daysInMonth(year, month) : 31;
+              dayInput.innerHTML = Array.from({ length: count }, (_, index) =>
+                `<option value="${index + 1}">${index + 1}</option>`
+              ).join("");
+              dayInput.value = String(Math.min(oldDay, count));
+              if (updateWeekday && year >= 1 && year <= 9999) {
+                weekdayInput.value = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"][makeUtcDate(year, month, Number(dayInput.value)).getUTCDay()];
+              }
+            }
+
+            function showResult(kr, pron, ru, note = "", breakdown = "") {
+              document.getElementById("ct-kr-out").textContent = kr;
+              document.getElementById("ct-pron-out").textContent = pron ? `[${pron}]` : "";
+              document.getElementById("ct-ru-out").textContent = ru;
+              document.getElementById("ct-breakdown-out").textContent = breakdown;
+              document.getElementById("ct-note-out").textContent = note;
+            }
+
+            function renderExact() {
+              const year = Number(yearInput.value);
+              const month = Number(monthInput.value);
+              const day = Number(dayInput.value);
+              if (!Number.isInteger(year) || year < 1 || year > 9999) {
+                showResult("", "", "Введите год от 1 до 9999.", "");
+                return;
+              }
+              const monthData = months[month];
+              const yearData = numberToSino(year);
+              const dayData = numberToSino(day);
+              const weekdayData = weekdays[weekdayInput.value];
+              const kr = `${yearData.kr}년 ${monthData.kr} ${dayData.kr}일${weekdayData ? ` ${weekdayInput.value}` : ""}`;
+              const pron = `${yearData.pron}-нён ${monthData.pron} ${datePronunciations[day - 1]}${weekdayData ? ` ${weekdayData.pron}` : ""}`;
+              const parts = [weekdayData && weekdayData.ru, `${day} ${monthData.ru} ${year} года`].filter(Boolean);
+              const monthBreakdown = month === 6
+                ? "유월 — особое чтение 6월 (не 육월)"
+                : month === 10
+                  ? "시월 — особое чтение 10월 (не 십월)"
+                  : `${monthData.kr} = ${explainSinoNumber(month)} + 월`;
+              const breakdown = [
+                `Год: ${yearData.kr}년 = ${explainSinoNumber(year)} + 년`,
+                `Месяц: ${monthBreakdown}`,
+                `Число: ${dayData.kr}일 = ${explainSinoNumber(day)} + 일`,
+                weekdayData && `${weekdayInput.value} — ${weekdayData.ru.toLowerCase()}`
+              ].filter(Boolean).join("; ");
+              showResult(kr, pron, parts.join(", "), monthData.note || "", breakdown);
+            }
+
+            function renderRelative() {
+              if (selectedDayWord) {
+                showResult(
+                  selectedDayWord.kr,
+                  selectedDayWord.pron,
+                  selectedDayWord.ru,
+                  "",
+                  `${selectedDayWord.kr} — отдельное слово для обозначения относительной даты.`
+                );
+                return;
+              }
+              const modifier = document.getElementById("ct-rel-modifier").value;
+              const unit = document.getElementById("ct-rel-unit").value;
+              const data = {
+                week: {
+                  last: ["지난주", "чи-нан-джу", "Прошлая неделя", "지난 + 주: прошлая + неделя; пишется слитно."],
+                  this: ["이번 주", "и-бон чу", "Эта неделя", "이번 + 주: эта + неделя."],
+                  next: ["다음 주", "та-ым чу", "Следующая неделя", "다음 + 주: следующая + неделя."]
+                },
+                month: {
+                  last: ["지난달", "чи-надаль", "Прошлый месяц", "지난 + 달: прошлый + месяц; пишется слитно."],
+                  this: ["이번 달", "и-бом даль", "Этот месяц", "이번 + 달: этот + месяц."],
+                  next: ["다음 달", "та-ым даль", "Следующий месяц", "다음 + 달: следующий + месяц."]
+                },
+                year: {
+                  last: ["작년", "чан-нён", "Прошлый год", "작년 — отдельное слово «прошлый год»."],
+                  this: ["올해", "о-рэ", "Этот год", "올해 — отдельное слово «этот год»."],
+                  next: ["내년", "нэ-нён", "Следующий год", "내년 — отдельное слово «следующий год»."]
+                }
+              }[unit][modifier];
+              showResult(data[0], data[1], data[2], "", data[3]);
+            }
+
+            function render() {
+              if (mode === "exact") renderExact();
+              else renderRelative();
+            }
+
+            function setMode(nextMode) {
+              mode = nextMode;
+              selectedDayWord = null;
+              exactControls.classList.toggle("hidden", mode !== "exact");
+              relativeControls.classList.toggle("hidden", mode !== "relative");
+              document.querySelectorAll(".ct-tab").forEach((button) => {
+                const active = button.dataset.mode === mode;
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-pressed", String(active));
+              });
+              render();
+            }
+
+            yearInput.addEventListener("input", () => {
+              fillDays(true);
+              render();
+            });
+            monthInput.addEventListener("change", () => {
+              fillDays(true);
+              render();
+            });
+            dayInput.addEventListener("change", () => {
+              fillDays(true);
+              render();
+            });
+            weekdayInput.addEventListener("change", render);
+            document.getElementById("ct-rel-modifier").addEventListener("change", () => {
+              selectedDayWord = null;
+              render();
+            });
+            document.getElementById("ct-rel-unit").addEventListener("change", () => {
+              selectedDayWord = null;
+              render();
+            });
+            document.querySelectorAll(".ct-tab").forEach((button) => {
+              button.addEventListener("click", () => setMode(button.dataset.mode));
+            });
+            document.querySelectorAll("[data-shift]").forEach((button) => {
+              button.addEventListener("click", () => {
+                setMode("relative");
+                selectedDayWord = dayWords[button.dataset.shift];
+                render();
+              });
+            });
+            document.getElementById("ct-random-btn").addEventListener("click", () => {
+              yearInput.value = String(2000 + Math.floor(Math.random() * 41));
+              monthInput.value = String(1 + Math.floor(Math.random() * 12));
+              fillDays(false);
+              dayInput.value = String(1 + Math.floor(Math.random() * Number(dayInput.options.length)));
+              fillDays(true);
+              setMode("exact");
+            });
+            [["ct-speak-norm", 0.95], ["ct-speak-slow", 0.65]].forEach(([id, rate]) => {
+              document.getElementById(id).addEventListener("click", () => {
+                const text = document.getElementById("ct-kr-out").textContent;
+                if (!text) return;
+                if (!("speechSynthesis" in window)) {
+                  document.getElementById("ct-note-out").textContent = "Озвучка не поддерживается в этом браузере.";
+                  return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = "ko-KR";
+                utterance.rate = rate;
+                window.speechSynthesis.speak(utterance);
+              });
+            });
+
+            fillDays(false);
+            dayInput.value = "12";
+            render();
+            return { render };
+          })();
+
           window.numeralsModule = numeralsModule;
           
           function loadState() {
@@ -661,9 +931,12 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             }
           }
 
-          function getRegisterBadgeHtml(reg) {
+          function getRegisterBadgeHtml(reg, cardId, canCycle = false) {
             const meta = REGISTER_META[reg] || REGISTER_META.neutral;
-            return `<span class="reg-tag ${meta.cls}" title="${meta.note}">${meta.badge}</span>`;
+            if (!canCycle) {
+              return `<span class="reg-tag ${meta.cls}" title="${escapeHtml(meta.note)}">${escapeHtml(meta.badge)}</span>`;
+            }
+            return `<button type="button" class="reg-tag ${meta.cls}" data-cycle-register="${escapeHtml(cardId)}" title="Нажмите, чтобы переключить стиль" aria-label="Текущий стиль: ${escapeHtml(meta.label)}. Нажмите, чтобы переключить.">${escapeHtml(meta.badge)}</button>`;
           }
 
           function renderCards() {
@@ -688,15 +961,10 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               const isLearned = Boolean(state.learned[item.id]);
               const card = document.createElement("div");
               card.className = "word-card" + (isLearned ? " learned" : "");
-              const registerButtons = active.availableRegs.map((regKey) => {
-                const meta = REGISTER_META[regKey];
-                return `<button class="btn-sm ${active.regKey === regKey ? "active" : ""}" onclick="VocabApp.selectCardRegister('${item.id}', '${regKey}')">${meta.badge}</button>`;
-              }).join("");
 
               card.innerHTML = `
                 <div>
-                  <div style="margin-bottom: 8px;">${getRegisterBadgeHtml(active.regKey)}</div>
-                  <div class="card-registers" style="margin-bottom: 8px;">${registerButtons}</div>
+                  <div style="margin-bottom: 8px;">${getRegisterBadgeHtml(active.regKey, item.id, active.availableRegs.length > 1)}</div>
                   <div class="card-top">
                     <div>
                       <div class="kr-word">${escapeHtml(active.data.kr)}</div>
@@ -714,6 +982,10 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                   ${item.custom ? `<button class="btn-sm" onclick="VocabApp.deleteCustomWord('${item.id}')">🗑️ Удалить</button>` : ""}
                 </div>
               `;
+              const registerTag = card.querySelector("[data-cycle-register]");
+              if (registerTag) {
+                registerTag.addEventListener("click", () => cycleCardRegister(registerTag.dataset.cycleRegister));
+              }
               grid.appendChild(card);
             });
           }
@@ -748,6 +1020,7 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             document.getElementById("verbsPanel").classList.toggle("active", mode === "verbs100");
             document.getElementById("familyTreePanel").classList.toggle("active", mode === "familyTree");
             document.getElementById("numeralsPanel").classList.toggle("active", mode === "numerals");
+            document.getElementById("calendarTrainerPanel").classList.toggle("active", mode === "calendar");
 
             if (typeof saveActiveTab === "function") {
               saveActiveTab("vocabSection", `vocab-${mode}`);
@@ -762,6 +1035,8 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               renderFamilyTree();
             } else if (mode === "numerals") {
               numeralsModule.render();
+            } else if (mode === "calendar") {
+              calendarTrainerModule.render();
             } else if (mode === "backup") {
               syncBackupBox();
             }
@@ -1188,6 +1463,7 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
         toggleOnlyUnlearned,
         renderCards,
         selectCardRegister,
+        cycleCardRegister,
         toggleLearned,
         speakKr,
         nextQuizQuestion,
