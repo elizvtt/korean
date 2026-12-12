@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Корейский TOPIK I — грамматика, слова и 100 глаголов</title>
+  <title>Корейский</title>
     <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,9 +17,9 @@
   </header>
 
   <nav class="global-nav" aria-label="Разделы тренажёра">
-    <button class="active" data-section="topikSection" data-nav="topik-all" onclick="showTopikView('all')" title="Грамматика и 6 недель">📖 <span class="global-nav-label">Грамматика и 6 недель</span></button>
-    <button data-section="topikSection" data-nav="topik-checklist" onclick="showTopikView('checklist')" title="Чек-лист TOPIK I">📋 <span class="global-nav-label">Чек-лист TOPIK I</span></button>
-    <button data-section="vocabSection" data-nav="vocab-cards" onclick="showVocabMode('cards')" title="Слова и 100 глаголов">🃏 <span class="global-nav-label">Слова и 100 глаголов</span></button>
+    <button class="active" data-section="topikSection" data-nav="topik-all" onclick="showTopikView('all')" title="Грамматика">📖 <span class="global-nav-label">Грамматика</span></button>
+    <button data-section="topikSection" data-nav="topik-checklist" onclick="showTopikView('checklist')" title="TOPIK I">📋 <span class="global-nav-label">TOPIK I</span></button>
+    <button data-section="vocabSection" data-nav="vocab-cards" onclick="showVocabMode('cards')" title="Слова">🃏 <span class="global-nav-label">Слова</span></button>
     <!-- <button data-section="vocabSection" onclick="showVocabMode('familyTree')">🌳 Семейное древо</button> -->
     <button data-section="backupSection" data-nav="backup" onclick="showSection('backupSection', 'backup')" title="Сохранение">💾 <span class="global-nav-label">Сохранение</span></button>
   </nav>
@@ -28,10 +28,10 @@
   <section class="app-section active" id="topikSection" data-app-section>
     <div class="container">
       <div class="app-toolbar">
-        <h2>📖 Грамматика и 6 недель</h2>
+        <h2>📖 Грамматика</h2>
         <div class="stats">
           <span class="pill accent" id="xpBadge">XP: 0</span>
-          <span class="pill ok" id="doneBadge">Решено: 0 / 240</span>
+          <span class="pill ok" id="doneBadge">Решено: 0 / 48</span>
           <span class="pill warn" id="timerBadge">⏱ 15:00</span>
         </div>
         <div class="controls-bar">
@@ -518,7 +518,7 @@
   <section class="app-section" id="vocabSection" data-app-section>
     <div class="container">
       <div class="app-toolbar">
-        <h2>🃏 Слова и 100 глаголов</h2>
+        <h2>🃏 Слова</h2>
         <div class="stats">
           <span class="pill accent" id="xpStat">XP: 0</span>
           <span class="pill ok" id="learnedStat">Выучено: 0 / 145</span>

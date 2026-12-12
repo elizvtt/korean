@@ -13,7 +13,8 @@ import {
   USAGE_EXAMPLES,
   MATCH_PAIRS
 } from "./data/numerals.js";
-import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
+import { LESSON_QUIZZES } from "./data/quizzes.js";
+import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
 
 (() => {
 
@@ -28,6 +29,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             learned: {},
             selectedCat: "all",
             selectedStyle: "all",
+            selectedRegs: {},
             customWords: [],
             customCategories: [],
             mode: "cards",
@@ -44,7 +46,41 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
           let quizModeType = "quiz";
 
           function getAllCards() {
-            return [...ALL_CARDS, ...state.customWords];
+            return [...ALL_CARDS, ...state.customWords].map((card) => {
+              if (card.forms) return card;
+              const regKey = card.reg || "neutral";
+              return {
+                ...card,
+                defaultReg: regKey,
+                forms: {
+                  [regKey]: {
+                    kr: card.kr,
+                    pron: card.pron,
+                    ru: card.ru,
+                    tip: card.tip
+                  }
+                }
+              };
+            });
+          }
+
+          function getActiveForm(card, selectedRegs) {
+            const regKey = selectedRegs[card.id] || card.defaultReg;
+            const fallbackKey = Object.keys(card.forms)[0];
+            const activeKey = card.forms[regKey] ? regKey : fallbackKey;
+
+            return {
+              regKey: activeKey,
+              meta: REGISTER_META[activeKey],
+              data: card.forms[activeKey],
+              availableRegs: Object.keys(card.forms)
+            };
+          }
+
+          function selectCardRegister(cardId, regKey) {
+            state.selectedRegs[cardId] = regKey;
+            saveState();
+            renderCards();
           }
 
           function escapeHtml(value) {
@@ -488,6 +524,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                 state.learned = d.learned && typeof d.learned === "object" ? d.learned : {};
                 state.selectedCat = d.selectedCat || "all";
                 state.selectedStyle = d.selectedStyle || "all";
+                state.selectedRegs = d.selectedRegs && typeof d.selectedRegs === "object" ? d.selectedRegs : {};
                 state.customWords = Array.isArray(d.customWords) ? d.customWords : [];
                 state.customCategories = Array.isArray(d.customCategories) ? d.customCategories : [];
                 state.onlyUnlearned = Boolean(d.onlyUnlearned);
@@ -511,6 +548,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                 learned: state.learned,
                 selectedCat: state.selectedCat,
                 selectedStyle: state.selectedStyle,
+                selectedRegs: state.selectedRegs,
                 customWords: state.customWords,
                 customCategories: state.customCategories,
                 onlyUnlearned: state.onlyUnlearned,
@@ -634,37 +672,44 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             grid.innerHTML = "";
 
             const list = getAllCards().filter((item) => {
+              const active = getActiveForm(item, state.selectedRegs);
               if (state.selectedCat !== "all" && item.cat !== state.selectedCat) return false;
-              if (state.selectedStyle !== "all" && item.reg !== state.selectedStyle) return false;
+              if (state.selectedStyle !== "all" && active.regKey !== state.selectedStyle) return false;
               if (state.onlyUnlearned && state.learned[item.id]) return false;
               if (q) {
-                const regLabel = (REGISTER_META[item.reg]?.label || "").toLowerCase();
-                return item.kr.toLowerCase().includes(q) || item.pron.toLowerCase().includes(q) || item.ru.toLowerCase().includes(q) || regLabel.includes(q);
+                const regLabel = (active.meta?.label || "").toLowerCase();
+                return active.data.kr.toLowerCase().includes(q) || active.data.pron.toLowerCase().includes(q) || active.data.ru.toLowerCase().includes(q) || regLabel.includes(q);
               }
               return true;
             });
 
             list.forEach((item) => {
+              const active = getActiveForm(item, state.selectedRegs);
               const isLearned = Boolean(state.learned[item.id]);
               const card = document.createElement("div");
               card.className = "word-card" + (isLearned ? " learned" : "");
+              const registerButtons = active.availableRegs.map((regKey) => {
+                const meta = REGISTER_META[regKey];
+                return `<button class="btn-sm ${active.regKey === regKey ? "active" : ""}" onclick="VocabApp.selectCardRegister('${item.id}', '${regKey}')">${meta.badge}</button>`;
+              }).join("");
 
               card.innerHTML = `
                 <div>
-                  <div style="margin-bottom: 8px;">${getRegisterBadgeHtml(item.reg)}</div>
+                  <div style="margin-bottom: 8px;">${getRegisterBadgeHtml(active.regKey)}</div>
+                  <div class="card-registers" style="margin-bottom: 8px;">${registerButtons}</div>
                   <div class="card-top">
                     <div>
-                      <div class="kr-word">${escapeHtml(item.kr)}</div>
-                      <div class="pron-text ${state.showPron ? "" : "hidden-pron"}">[${escapeHtml(item.pron)}]</div>
+                      <div class="kr-word">${escapeHtml(active.data.kr)}</div>
+                      <div class="pron-text ${state.showPron ? "" : "hidden-pron"}">[${escapeHtml(active.data.pron)}]</div>
                     </div>
                     <div class="emoji-badge">${escapeHtml(item.emoji)}</div>
                   </div>
-                  <div class="ru-meaning" style="margin-top: 8px;">${escapeHtml(item.ru)}</div>
-                  <div class="tip-box" style="margin-top: 8px;">${escapeHtml(item.tip)}</div>
+                  <div class="ru-meaning" style="margin-top: 8px;">${escapeHtml(active.data.ru)}</div>
+                  <div class="tip-box" style="margin-top: 8px;">${escapeHtml(active.data.tip)}</div>
                 </div>
                 <div class="card-actions">
-                  <button class="btn-sm" onclick="VocabApp.speakKr('${item.kr.replace(/'/g, "\\'")}', false)">🔊</button>
-                  <button class="btn-sm" onclick="VocabApp.speakKr('${item.kr.replace(/'/g, "\\'")}', true)">🐢</button>
+                  <button class="btn-sm" onclick="VocabApp.speakKr('${active.data.kr.replace(/'/g, "\\'")}', false)">🔊</button>
+                  <button class="btn-sm" onclick="VocabApp.speakKr('${active.data.kr.replace(/'/g, "\\'")}', true)">🐢</button>
                   <button class="btn-sm" onclick="VocabApp.toggleLearned('${item.id}')">${isLearned ? "✅ Выучено" : "⬜ Выучить"}</button>
                   ${item.custom ? `<button class="btn-sm" onclick="VocabApp.deleteCustomWord('${item.id}')">🗑️ Удалить</button>` : ""}
                 </div>
@@ -688,10 +733,11 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             const pool = state.selectedCat === "all" ? getAllCards() : getAllCards().filter((x) => x.cat === state.selectedCat);
             const item = pool[Math.floor(Math.random() * pool.length)];
             if (!item) return;
+            const active = getActiveForm(item, state.selectedRegs);
             setMode("cards");
-            speakKr(item.kr, false);
-            const regName = REGISTER_META[item.reg]?.label || "";
-            showToast(`${item.emoji} ${item.kr} (${regName}) — ${item.ru}`);
+            speakKr(active.data.kr, false);
+            const regName = active.meta?.label || "";
+            showToast(`${item.emoji} ${active.data.kr} (${regName}) — ${active.data.ru}`);
           }
 
           function setMode(mode) {
@@ -726,6 +772,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             const pool = state.selectedCat === "all" ? cards : cards.filter((x) => x.cat === state.selectedCat);
             const source = pool.length >= 4 ? pool : cards;
             const target = source[Math.floor(Math.random() * source.length)];
+            const targetActive = getActiveForm(target, state.selectedRegs);
             currentQuizTarget = target;
 
             const distractors = [];
@@ -741,12 +788,12 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             document.getElementById("quizSub").textContent = quizModeType === "listen" ? "Нажмите «Прослушать» и выберите значение" : "Выберите перевод для карточки";
 
             const prompt = document.getElementById("quizPrompt");
-            const regBadge = getRegisterBadgeHtml(target.reg);
+            const regBadge = getRegisterBadgeHtml(targetActive.regKey);
             if (quizModeType === "listen") {
-              prompt.innerHTML = `<div style="margin-bottom:8px;">${regBadge}</div><button class="primary" onclick="VocabApp.speakKr('${target.kr.replace(/'/g, "\\'")}', false)">🔊 Прослушать</button> <button onclick="VocabApp.speakKr('${target.kr.replace(/'/g, "\\'")}', true)">🐢 Медленно</button>`;
-              speakKr(target.kr, false);
+              prompt.innerHTML = `<div style="margin-bottom:8px;">${regBadge}</div><button class="primary" onclick="VocabApp.speakKr('${targetActive.data.kr.replace(/'/g, "\\'")}', false)">🔊 Прослушать</button> <button onclick="VocabApp.speakKr('${targetActive.data.kr.replace(/'/g, "\\'")}', true)">🐢 Медленно</button>`;
+              speakKr(targetActive.data.kr, false);
             } else {
-              prompt.innerHTML = `<div style="margin-bottom:6px;">${regBadge}</div><div style="font-size:2rem;font-weight:800;color:var(--accent);">${target.kr}</div><div class="pron-text">[${target.pron}]</div>`;
+              prompt.innerHTML = `<div style="margin-bottom:6px;">${regBadge}</div><div style="font-size:2rem;font-weight:800;color:var(--accent);">${targetActive.data.kr}</div><div class="pron-text">[${targetActive.data.pron}]</div>`;
             }
 
             const optsBox = document.getElementById("quizOptions");
@@ -755,23 +802,24 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             fb.style.display = "none";
 
             options.forEach((opt) => {
+              const optActive = getActiveForm(opt, state.selectedRegs);
               const btn = document.createElement("button");
               btn.className = "quiz-opt";
-              btn.textContent = `${opt.emoji} ${opt.ru}`;
+              btn.textContent = `${opt.emoji} ${optActive.data.ru}`;
               btn.onclick = () => {
                 optsBox.querySelectorAll(".quiz-opt").forEach((b) => { b.disabled = true; });
-                const regName = REGISTER_META[target.reg]?.label || "";
+                const regName = targetActive.meta?.label || "";
                 if (opt.id === target.id) {
                   btn.classList.add("ok");
                   state.combo += 1;
                   state.xp += 10;
                   fb.style.display = "block";
-                  fb.textContent = `Верно! ${target.kr} [${target.pron}] (${regName}) — ${target.ru}. +10 XP`;
+                  fb.textContent = `Верно! ${targetActive.data.kr} [${targetActive.data.pron}] (${regName}) — ${targetActive.data.ru}. +10 XP`;
                 } else {
                   btn.classList.add("err");
                   state.combo = 0;
                   fb.style.display = "block";
-                  fb.textContent = `Неверно. Правильный ответ: ${target.kr} [${target.pron}] (${regName}) — ${target.ru}`;
+                  fb.textContent = `Неверно. Правильный ответ: ${targetActive.data.kr} [${targetActive.data.pron}] (${regName}) — ${targetActive.data.ru}`;
                 }
                 saveState();
               };
@@ -934,6 +982,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               xp: state.xp,
               combo: state.combo,
               learned: state.learned,
+              selectedRegs: state.selectedRegs,
               customWords: state.customWords,
               customCategories: state.customCategories,
               verbIdx: state.verbIdx,
@@ -987,6 +1036,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               state.xp = Number(d.xp) || 0;
               state.combo = Number(d.combo) || 0;
               state.learned = d.learned && typeof d.learned === "object" ? d.learned : {};
+              state.selectedRegs = d.selectedRegs && typeof d.selectedRegs === "object" ? d.selectedRegs : {};
               state.customWords = Array.isArray(d.customWords) ? d.customWords : [];
               state.customCategories = Array.isArray(d.customCategories) ? d.customCategories : [];
               state.verbIdx = Number(d.verbIdx) || 0;
@@ -1014,6 +1064,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             state.learned = data.learned && typeof data.learned === "object" ? data.learned : {};
             state.selectedCat = data.selectedCat || "all";
             state.selectedStyle = data.selectedStyle || "all";
+            state.selectedRegs = data.selectedRegs && typeof data.selectedRegs === "object" ? data.selectedRegs : {};
             state.customWords = Array.isArray(data.customWords) ? data.customWords : [];
             state.customCategories = Array.isArray(data.customCategories) ? data.customCategories : [];
             state.onlyUnlearned = Boolean(data.onlyUnlearned);
@@ -1119,6 +1170,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             if (!window.confirm("Удалить это слово?")) return;
             state.customWords = state.customWords.filter((word) => word.id !== id);
             delete state.learned[id];
+            delete state.selectedRegs[id];
             saveState();
             renderCategories();
             renderCards();
@@ -1135,6 +1187,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
         onStyleFilterChange,
         toggleOnlyUnlearned,
         renderCards,
+        selectCardRegister,
         toggleLearned,
         speakKr,
         nextQuizQuestion,
@@ -1229,27 +1282,21 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
           }
 
           function buildExercises() {
-            LESSON_META.forEach((meta) => {
-              const container = document.querySelector(`.ex-list[data-lesson="${meta.id}"]`);
+            Object.entries(LESSON_QUIZZES).forEach(([lessonId, quizzes]) => {
+              const container = document.querySelector(`.ex-list[data-lesson="${lessonId}"]`);
               if (!container) return;
               container.innerHTML = "";
 
-              for (let i = 0; i < 10; i++) {
-                const exId = `${meta.id}_q${i + 1}`;
-                const target = meta.sample[i % meta.sample.length];
-                const distractors = [
-                  meta.sample[(i + 1) % meta.sample.length],
-                  meta.sample[(i + 2) % meta.sample.length],
-                  meta.sample[(i + 3) % meta.sample.length]
-                ];
-                const options = [target, ...distractors].sort((a, b) => a.localeCompare(b, "ko"));
+              quizzes.forEach((quiz, index) => {
+                const exId = `${lessonId}_q${index + 1}`;
+                const correct = quiz.options[quiz.answer];
 
                 const item = document.createElement("div");
                 item.className = "ex-item";
 
                 const q = document.createElement("div");
                 q.className = "ex-q";
-                q.textContent = `Задание ${i + 1} (${meta.title}): выберите верный вариант для «${target}».`;
+                q.textContent = `Задание ${index + 1}: ${quiz.q}`;
 
                 const opts = document.createElement("div");
                 opts.className = "ex-opts";
@@ -1258,14 +1305,14 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                 fb.className = "ex-feedback";
                 fb.id = `fb_${exId}`;
 
-                options.forEach((opt) => {
+                quiz.options.forEach((opt) => {
                   const btn = document.createElement("button");
                   btn.className = "opt-btn";
                   btn.textContent = opt;
-                  btn.onclick = () => handleAnswer(exId, opt, target, meta.title, opts, fb);
+                  btn.onclick = () => handleAnswer(exId, opt, correct, quiz.explain, opts, fb);
                   if (state.answers[exId] === opt) {
                     btn.classList.add("correct");
-                    fb.textContent = `Верно! Тема: ${meta.title}.`;
+                    fb.textContent = `Верно! ${quiz.explain}`;
                     fb.classList.add("show");
                   }
                   opts.appendChild(btn);
@@ -1275,7 +1322,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                 item.appendChild(opts);
                 item.appendChild(fb);
                 container.appendChild(item);
-              }
+              });
             });
           }
 
@@ -1308,8 +1355,8 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
           function buildChecklist() {
             const listEl = document.getElementById("checklistItems");
             listEl.innerHTML = "";
-            LESSON_META.slice(0, 20).forEach((m, idx) => {
-              const key = `chk_${m.id}`;
+            GRAMMAR_6WEEKS_FULL.slice(0, 20).forEach((lesson, idx) => {
+              const key = `chk_${lesson.id}`;
               const row = document.createElement("div");
               row.className = "check-item";
 
@@ -1328,7 +1375,7 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               };
 
               const lbl = document.createElement("span");
-              lbl.textContent = `${idx + 1}. ${m.title}`;
+              lbl.textContent = `${idx + 1}. ${lesson.title}`;
 
               left.appendChild(cb);
               left.appendChild(lbl);
@@ -1359,9 +1406,12 @@ import { LESSON_META, GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
           function updateHeaderStats() {
             const xpEl = document.getElementById("xpBadge");
             const doneEl = document.getElementById("doneBadge");
-            const solvedCount = Object.keys(state.answers).length;
+            const quizIds = Object.entries(LESSON_QUIZZES).flatMap(([lessonId, quizzes]) =>
+              quizzes.map((_, index) => `${lessonId}_q${index + 1}`)
+            );
+            const solvedCount = quizIds.filter((id) => state.answers[id]).length;
             if (xpEl) xpEl.textContent = `XP: ${state.xp}`;
-            if (doneEl) doneEl.textContent = `Решено: ${solvedCount} / 240`;
+            if (doneEl) doneEl.textContent = `Решено: ${solvedCount} / ${quizIds.length}`;
           }
 
           function renderMainGrammar() {
