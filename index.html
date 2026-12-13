@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Корейский</title>
-    <link rel="stylesheet" href="styles.css?v=20261213.2" />
+    <link rel="stylesheet" href="styles.css?v=20261213.9" />
 </head>
 <body>
   <header class="topbar combined-topbar">
@@ -762,6 +762,147 @@
         </div>
         <div id="ct-note-out" class="ct-note"></div>
       </div>
+
+      <section class="month-wheel-card" aria-label="Круг месяцев по сезонам">
+        <div class="mw-header">
+          <h3>🎡 Круг месяцев и сезонов</h3>
+          <p class="mw-subtitle">Нажми на месяц, чтобы выбрать его и услышать произношение</p>
+        </div>
+        <div class="mw-layout">
+          <div class="mw-wheel-wrap">
+            <svg class="mw-svg" viewBox="-220 -220 440 440" role="group" aria-label="Выберите месяц на круге">
+              <g id="mw-months-layer"></g>
+              <circle class="mw-center-circle" cx="0" cy="0" r="56" />
+              <text id="mw-center-kr" class="mw-center-kr" x="0" y="-6" text-anchor="middle"></text>
+              <text id="mw-center-pron" class="mw-center-pron" x="0" y="14" text-anchor="middle"></text>
+            </svg>
+          </div>
+          <div class="mw-info">
+            <div class="mw-legend" aria-label="Сезоны">
+              <span class="mw-badge winter">❄️ Зима</span>
+              <span class="mw-badge spring">🌸 Весна</span>
+              <span class="mw-badge summer">☀️ Лето</span>
+              <span class="mw-badge autumn">🍂 Осень</span>
+            </div>
+            <div id="mw-selected-box" class="mw-selected-box" aria-live="polite">
+              <div class="mw-sel-top">
+                <span id="mw-sel-emoji" class="mw-sel-emoji"></span>
+                <div>
+                  <div id="mw-sel-title" class="mw-sel-title"></div>
+                  <div id="mw-sel-pron" class="mw-sel-pron"></div>
+                </div>
+              </div>
+              <p id="mw-sel-note" class="mw-sel-note"></p>
+              <button type="button" id="mw-play-btn" class="mw-play-btn">🔊 Озвучить ещё раз</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="weekday-strip-card" aria-label="Дни недели на корейском">
+        <div class="ws-header">
+          <h3>🗓️ Дни недели (요일)</h3>
+          <p class="ws-subtitle">Нажми на день недели, чтобы услышать произношение и увидеть значение</p>
+        </div>
+
+        <div id="ws-row" class="ws-row" role="group" aria-label="Выберите день недели">
+          <!-- Кнопки дней недели сгенерируются в JS -->
+        </div>
+
+        <div id="ws-detail" class="ws-detail">
+          <div class="ws-detail-main">
+            <span id="ws-detail-emoji" class="ws-detail-emoji">🌙</span>
+            <div>
+              <div id="ws-detail-title" class="ws-detail-title">월요일 — Понедельник</div>
+              <div id="ws-detail-pron" class="ws-detail-pron">[уо-рё-иль]</div>
+            </div>
+          </div>
+          <p id="ws-detail-note" class="ws-detail-note">
+            월 (Луна/месяц) + 요일 (день недели).
+          </p>
+          <button type="button" id="ws-play-btn" class="ws-play-btn">🔊 Озвучить ещё раз</button>
+        </div>
+      </section>
+
+      <section class="clock-trainer-card" aria-label="Тренажёр часов и времени">
+        <div class="clk-header">
+          <h3>🕰️ Часы, время суток и вопросы «когда / во сколько»</h3>
+          <button type="button" id="clk-now-btn" class="clk-chip">⚡ Текущее время</button>
+        </div>
+
+        <div class="clk-main-grid">
+          <!-- Циферблат с двигающимися стрелками -->
+          <div class="clk-dial-box">
+            <svg id="clk-svg" class="clk-svg" viewBox="-110 -110 220 220" role="img" aria-label="Аналоговые часы">
+              <circle cx="0" cy="0" r="100" class="clk-face" />
+              <circle cx="0" cy="0" r="92" class="clk-inner-ring" />
+              <g id="clk-ticks"></g>
+
+              <!-- Часовая стрелка -->
+              <line id="clk-hour-hand" x1="0" y1="10" x2="0" y2="-52" class="clk-hour-hand" />
+              <!-- Минутная стрелка -->
+              <line id="clk-minute-hand" x1="0" y1="14" x2="0" y2="-78" class="clk-minute-hand" />
+              <!-- Центральный штифт -->
+              <circle cx="0" cy="0" r="5" class="clk-center-pin" />
+            </svg>
+
+            <div id="clk-digital" class="clk-digital">09:15</div>
+          </div>
+
+          <!-- Управление временем и вывод на корейском -->
+          <div class="clk-controls-box">
+            <div class="clk-inputs">
+              <label class="clk-field">
+                <span>Час (0–23)</span>
+                <select id="clk-hour-select"></select>
+              </label>
+
+              <label class="clk-field">
+                <span>Минуты (0–59)</span>
+                <select id="clk-minute-select"></select>
+              </label>
+            </div>
+
+            <div class="clk-presets">
+              <button type="button" class="clk-chip" data-h="8" data-m="0">🌅 08:00 (Утро)</button>
+              <button type="button" class="clk-chip" data-h="12" data-m="30">☀️ 12:30 (Полдень)</button>
+              <button type="button" class="clk-chip" data-h="19" data-m="0">🌆 19:00 (Вечер)</button>
+              <button type="button" class="clk-chip" data-h="23" data-m="40">🌙 23:40 (Ночь)</button>
+            </div>
+
+            <div class="clk-output">
+              <div id="clk-kr" class="clk-kr">아침 아홉 시 십오 분이에요</div>
+              <div id="clk-pron" class="clk-pron">[а-чхим а-хоп си си-бо пун-и-е-ё]</div>
+              <div id="clk-ru" class="clk-ru">9:15 утра (вежливо)</div>
+
+              <div class="clk-actions">
+                <button type="button" id="clk-speak-slow" class="clk-btn">🐢 Медленно</button>
+                <button type="button" id="clk-speak-norm" class="clk-btn primary">🔊 Озвучить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Грамматика: когда и во сколько -->
+        <div class="clk-grammar-box">
+          <h4>📌 Грамматика вопросов о времени: «когда» и «во сколько»</h4>
+          <ul class="clk-grammar-list">
+            <li>
+              <strong>언제 [он-дже] — «Когда?»</strong>: ставится перед глаголом, частица <code>에</code> с самим словом <code>언제</code> обычно не пишется.
+              <div class="clk-ex">Пример: <strong>언제</strong> 일어나요? [он-дже и-ро-на-ё] — Когда встаёшь?</div>
+            </li>
+            <li>
+              <strong>몇 시에 [мёт си-е] — «Во сколько часов?»</strong>: <code>몇</code> («который/сколько») + <code>시</code> (час) + частица времени <code>에</code>.
+              <div class="clk-ex">Пример: <strong>몇 시에</strong> 점심을 먹어요? [мёт си-е чом-си-мыль мо-го-ё] — Во сколько обедаешь?</div>
+            </li>
+            <li>
+              <strong>День недели / время + 에</strong>: когда называешь конкретное время или день недели, добавляется <code>에</code> (но со словами <code>오늘</code>, <code>어제</code>, <code>내일</code>, <code>지금</code> частица <code>에</code> обычно опускается).
+              <div class="clk-ex">Пример: <strong>일곱 시에</strong> 학교에 가요 [иль-гоп си-е хак-кё-э ка-ё] — В 7 часов иду в школу.</div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
     </section>
     </div>
   </section>
@@ -794,7 +935,7 @@
   <div class="toast" id="vocabToast"></div>
   <div class="toast" id="combinedToast"></div>
 
-    <script type="module" src="script.js?v=20261213.2"></script>
+    <script type="module" src="script.js?v=20261213.9"></script>
   
 
   

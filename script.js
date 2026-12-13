@@ -4,7 +4,7 @@ import {
   TOPIC_CARDS,
   VERBS_100_RAW,
   ALL_CARDS
-} from "./data/vocabulary.js?v=20261213.2";
+} from "./data/vocabulary.js?v=20261213.9";
 import {
   SINO_DIGITS,
   SINO_PRO,
@@ -12,9 +12,9 @@ import {
   COUNTERS,
   USAGE_EXAMPLES,
   MATCH_PAIRS
-} from "./data/numerals.js?v=20261213.2";
-import { LESSON_QUIZZES } from "./data/quizzes.js?v=20261213.2";
-import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.2";
+} from "./data/numerals.js?v=20261213.9";
+import { LESSON_QUIZZES } from "./data/quizzes.js?v=20261213.9";
+import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.9";
 
 (() => {
 
@@ -543,6 +543,29 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.2";
               11: { kr: "십일월", pron: "си-би-руоль", ru: "ноября" },
               12: { kr: "십이월", pron: "си-би-уоль", ru: "декабря" }
             };
+            const monthWheelItems = [
+              { m: 1, kr: "1월", pron: "и-руоль", ru: "Январь", emoji: "❄️", season: "winter", note: "Обычное чтение: 일 (1) + 월 (месяц)." },
+              { m: 2, kr: "2월", pron: "и-уоль", ru: "Февраль", emoji: "⛄", season: "winter", note: "Обычное чтение: 이 (2) + 월." },
+              { m: 3, kr: "3월", pron: "са-муоль", ru: "Март", emoji: "🌱", season: "spring", note: "Патхим ㄹ в 삼 переносится на 월 → [사무올]." },
+              { m: 4, kr: "4월", pron: "са-уоль", ru: "Апрель", emoji: "🌸", season: "spring", note: "Обычное чтение: 사 (4) + 월." },
+              { m: 5, kr: "5월", pron: "о-уоль", ru: "Май", emoji: "🌷", season: "spring", note: "Обычное чтение: 오 (5) + 월." },
+              { m: 6, kr: "6월", pron: "ю-уоль", ru: "Июнь", emoji: "☀️", season: "summer", note: "Исключение: пишется 6월, но читается как 유월 (без патхима ㄱ)." },
+              { m: 7, kr: "7월", pron: "чхи-руоль", ru: "Июль", emoji: "🏖️", season: "summer", note: "Патхим ㄹ в 칠 переносится на 월 → [치루올]." },
+              { m: 8, kr: "8월", pron: "пха-руоль", ru: "Август", emoji: "🍉", season: "summer", note: "Патхим ㄹ в 팔 переносится на 월 → [파루올]." },
+              { m: 9, kr: "9월", pron: "ку-уоль", ru: "Сентябрь", emoji: "🍂", season: "autumn", note: "Обычное чтение: 구 (9) + 월." },
+              { m: 10, kr: "10월", pron: "си-уоль", ru: "Октябрь", emoji: "🍁", season: "autumn", note: "Исключение: пишется 10월, но читается как 시월 (без патхима ㅂ)." },
+              { m: 11, kr: "11월", pron: "си-би-руоль", ru: "Ноябрь", emoji: "🌧️", season: "autumn", note: "십일 (11) + 월 связываются → [시비루올]." },
+              { m: 12, kr: "12월", pron: "си-би-уоль", ru: "Декабрь", emoji: "🎄", season: "winter", note: "십이 (12) + 월 связываются → [시비우올]." }
+            ];
+            const weekdayStripItems = [
+              { id: "mon", kr: "월요일", pron: "уо-рё-иль", ru: "Понедельник", emoji: "🌙", note: "월 (Луна/месяц) + 요일 (день недели)." },
+              { id: "tue", kr: "화요일", pron: "хуа-ё-иль", ru: "Вторник", emoji: "🔥", note: "화 (Огонь) + 요일 (день недели)." },
+              { id: "wed", kr: "수요일", pron: "су-ё-иль", ru: "Среда", emoji: "💧", note: "수 (Вода) + 요일 (день недели)." },
+              { id: "thu", kr: "목요일", pron: "мо-гё-иль", ru: "Четверг", emoji: "🌳", note: "목 (Дерево) + 요일; ㄱ переносится на следующий слог → [모교일]." },
+              { id: "fri", kr: "금요일", pron: "кы-мё-иль", ru: "Пятница", emoji: "🪙", note: "금 (Металл/золото) + 요일; ㅁ переносится на следующий слог → [그묘일]." },
+              { id: "sat", kr: "토요일", pron: "тхо-ё-иль", ru: "Суббота", emoji: "⛰️", note: "토 (Земля) + 요일 (день недели)." },
+              { id: "sun", kr: "일요일", pron: "и-рё-иль", ru: "Воскресенье", emoji: "☀️", note: "일 (Солнце) + 요일; ㄹ переносится на 요 → [이료일]." }
+            ];
             const weekdays = {
               "월요일": { pron: "уо-рё-иль", ru: "Понедельник" },
               "화요일": { pron: "хуа-ё-иль", ru: "Вторник" },
@@ -579,6 +602,7 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.2";
             ];
             let mode = "exact";
             let selectedDayWord = null;
+            let monthWheel = null;
 
             function numberToSino(value) {
               let remaining = value;
@@ -651,6 +675,165 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.2";
               utterance.lang = "ko-KR";
               utterance.rate = rate;
               window.speechSynthesis.speak(utterance);
+            }
+
+            function polarToCartesian(radius, angleDeg) {
+              const radians = (angleDeg * Math.PI) / 180;
+              return {
+                x: radius * Math.cos(radians),
+                y: radius * Math.sin(radians)
+              };
+            }
+
+            function createRingSectorPath(innerRadius, outerRadius, startDeg, endDeg) {
+              const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+              const outerStart = polarToCartesian(outerRadius, startDeg);
+              const outerEnd = polarToCartesian(outerRadius, endDeg);
+              const innerEnd = polarToCartesian(innerRadius, endDeg);
+              const innerStart = polarToCartesian(innerRadius, startDeg);
+              return [
+                `M ${outerStart.x.toFixed(2)} ${outerStart.y.toFixed(2)}`,
+                `A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${outerEnd.x.toFixed(2)} ${outerEnd.y.toFixed(2)}`,
+                `L ${innerEnd.x.toFixed(2)} ${innerEnd.y.toFixed(2)}`,
+                `A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${innerStart.x.toFixed(2)} ${innerStart.y.toFixed(2)}`,
+                "Z"
+              ].join(" ");
+            }
+
+            function initMonthWheel(selectedMonth) {
+              const layer = document.getElementById("mw-months-layer");
+              if (!layer) return null;
+              const centerKr = document.getElementById("mw-center-kr");
+              const centerPron = document.getElementById("mw-center-pron");
+              const selEmoji = document.getElementById("mw-sel-emoji");
+              const selTitle = document.getElementById("mw-sel-title");
+              const selPron = document.getElementById("mw-sel-pron");
+              const selNote = document.getElementById("mw-sel-note");
+              const playButton = document.getElementById("mw-play-btn");
+              const sliceElements = [];
+              let activeMonth = monthWheelItems[0];
+              layer.replaceChildren();
+
+              function selectMonth(item, shouldSpeak = true, syncDate = true) {
+                activeMonth = item;
+                sliceElements.forEach((element) => {
+                  const active = Number(element.dataset.month) === item.m;
+                  element.classList.toggle("active", active);
+                  element.setAttribute("aria-pressed", String(active));
+                });
+                centerKr.textContent = item.kr;
+                centerPron.textContent = item.pron;
+                selEmoji.textContent = item.emoji;
+                selTitle.textContent = `${item.kr} — ${item.ru}`;
+                selPron.textContent = `[${item.pron}]`;
+                selNote.textContent = item.note;
+                if (syncDate) {
+                  monthInput.value = String(item.m);
+                  fillDays(true);
+                  render();
+                }
+                if (shouldSpeak) speakText(item.kr, 0.92);
+              }
+
+              function addMonthLabel(text, className, radius, angle, yOffset) {
+                const position = polarToCartesian(radius, angle);
+                const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                label.setAttribute("x", position.x.toFixed(1));
+                label.setAttribute("y", (position.y + yOffset).toFixed(1));
+                label.setAttribute("text-anchor", "middle");
+                label.setAttribute("class", className);
+                label.setAttribute("aria-hidden", "true");
+                label.textContent = text;
+                layer.appendChild(label);
+              }
+
+              monthWheelItems.forEach((item, index) => {
+                const centerAngle = -90 + index * 30;
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", createRingSectorPath(58, 206, centerAngle - 15, centerAngle + 15));
+                path.setAttribute("class", `mw-slice mw-${item.season}`);
+                path.setAttribute("role", "button");
+                path.setAttribute("tabindex", "0");
+                path.setAttribute("aria-label", `${item.kr} — ${item.ru}`);
+                path.setAttribute("aria-pressed", "false");
+                path.dataset.month = String(item.m);
+                path.addEventListener("click", () => selectMonth(item));
+                path.addEventListener("keydown", (event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    selectMonth(item);
+                  }
+                });
+                layer.appendChild(path);
+                sliceElements.push(path);
+                addMonthLabel(item.emoji, "mw-label-emoji", 182, centerAngle, 4);
+                addMonthLabel(item.kr, "mw-label-kr", 146, centerAngle, 4);
+                addMonthLabel(item.pron, "mw-label-pron", 118, centerAngle, 3);
+              });
+
+              playButton.addEventListener("click", () => speakText(activeMonth.kr, 0.92));
+              const initialMonth = monthWheelItems.find((item) => item.m === selectedMonth) || monthWheelItems[0];
+              selectMonth(initialMonth, false, false);
+              return {
+                select: (month) => {
+                  const item = monthWheelItems.find((entry) => entry.m === month);
+                  if (item) selectMonth(item, false, false);
+                }
+              };
+            }
+
+            function initWeekdayStrip() {
+              const row = document.getElementById("ws-row");
+              if (!row) return;
+              const detailEmoji = document.getElementById("ws-detail-emoji");
+              const detailTitle = document.getElementById("ws-detail-title");
+              const detailPron = document.getElementById("ws-detail-pron");
+              const detailNote = document.getElementById("ws-detail-note");
+              const playButton = document.getElementById("ws-play-btn");
+              const buttons = [];
+              let activeDay = weekdayStripItems[0];
+              row.replaceChildren();
+
+              function selectDay(day, shouldSpeak = true) {
+                activeDay = day;
+                buttons.forEach((button) => {
+                  const active = button.dataset.id === day.id;
+                  button.classList.toggle("active", active);
+                  button.setAttribute("aria-pressed", String(active));
+                });
+                detailEmoji.textContent = day.emoji;
+                detailTitle.textContent = `${day.kr} — ${day.ru}`;
+                detailPron.textContent = `[${day.pron}]`;
+                detailNote.textContent = day.note;
+                if (shouldSpeak) speakText(day.kr, 0.92);
+              }
+
+              function addLabel(button, className, value) {
+                const label = document.createElement("span");
+                label.className = className;
+                label.textContent = value;
+                button.appendChild(label);
+              }
+
+              weekdayStripItems.forEach((day) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "ws-item";
+                button.setAttribute("aria-pressed", "false");
+                button.dataset.id = day.id;
+                addLabel(button, "ws-emoji", day.emoji);
+                addLabel(button, "ws-kr", day.kr);
+                addLabel(button, "ws-pron", day.pron);
+                addLabel(button, "ws-ru", day.ru);
+                button.addEventListener("click", () => selectDay(day));
+                row.appendChild(button);
+                buttons.push(button);
+              });
+
+              if (playButton) {
+                playButton.addEventListener("click", () => speakText(activeDay.kr, 0.92));
+              }
+              selectDay(activeDay, false);
             }
 
             function renderBreakdown(breakdown) {
@@ -789,6 +972,7 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.2";
             });
             monthInput.addEventListener("change", () => {
               fillDays(true);
+              if (monthWheel) monthWheel.select(Number(monthInput.value));
               render();
             });
             dayInput.addEventListener("change", () => {
@@ -836,6 +1020,8 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.2";
             fillDays(false);
             dayInput.value = String(today.getDate());
             fillDays(true);
+            monthWheel = initMonthWheel(Number(monthInput.value));
+            initWeekdayStrip();
             render();
             return { render };
           })();
@@ -2342,3 +2528,187 @@ const CombinedBackup = (() => {
     document.getElementById("secretBrand").addEventListener("click", CombinedBackup.secretGate);
     document.getElementById("backupSection").addEventListener("transitionend", CombinedBackup.sync);
     restoreActiveTab();
+
+    const KOR_HOUR_WORD = {
+  1:  { kr: "한",     pron: "хан" },
+  2:  { kr: "두",     pron: "ту" },
+  3:  { kr: "세",     pron: "се" },
+  4:  { kr: "네",     pron: "не" },
+  5:  { kr: "다섯",   pron: "та-сот" },
+  6:  { kr: "여섯",   pron: "ё-сот" },
+  7:  { kr: "일곱",   pron: "иль-гоп" },
+  8:  { kr: "여덟",   pron: "ё-доль" },
+  9:  { kr: "아홉",   pron: "а-хоп" },
+  10: { kr: "열",     pron: "ёль" },
+  11: { kr: "열한",   pron: "ё-ран" },
+  12: { kr: "열두",   pron: "ёль-ту" }
+};
+
+const SINO_MIN_DIGITS = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+const SINO_MIN_PRON   = ["", "иль", "и", "сам", "са", "о", "юк", "чхиль", "пхаль", "ку"];
+
+function minuteToKorean(min) {
+  if (min === 0) return { kr: "", pron: "" };
+  const tens = Math.floor(min / 10);
+  const ones = min % 10;
+
+  let kr = "";
+  const pronParts = [];
+
+  if (tens > 0) {
+    kr += (tens === 1 ? "" : SINO_MIN_DIGITS[tens]) + "십";
+    pronParts.push((tens === 1 ? "" : SINO_MIN_PRON[tens] + "-") + "сип");
+  }
+  if (ones > 0) {
+    kr += SINO_MIN_DIGITS[ones];
+    pronParts.push(SINO_MIN_PRON[ones]);
+  }
+
+  return {
+    kr: `${kr} 분`,
+    pron: `${pronParts.join("-")} пун`
+  };
+}
+
+function getPeriodPrefix(hour24) {
+  if (hour24 >= 5 && hour24 < 12) return { kr: "아침 ", pron: "а-чхим ", ru: "утра" };
+  if (hour24 >= 12 && hour24 < 17) return { kr: "오후 ", pron: "о-ху ", ru: "дня" };
+  if (hour24 >= 17 && hour24 < 21) return { kr: "저녁 ", pron: "чё-нёк ", ru: "вечера" };
+  return { kr: "밤 ", pron: "пам ", ru: "ночи" };
+}
+
+function speakTimeKo(text, rate = 0.92) {
+  if (!("speechSynthesis" in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "ko-KR";
+  utter.rate = rate;
+  window.speechSynthesis.speak(utter);
+}
+
+export function initClockTrainer() {
+  const ticksGroup = document.getElementById("clk-ticks");
+  const hourHand = document.getElementById("clk-hour-hand");
+  const minuteHand = document.getElementById("clk-minute-hand");
+  const hourSelect = document.getElementById("clk-hour-select");
+  const minuteSelect = document.getElementById("clk-minute-select");
+  const digitalEl = document.getElementById("clk-digital");
+  const krEl = document.getElementById("clk-kr");
+  const pronEl = document.getElementById("clk-pron");
+  const ruEl = document.getElementById("clk-ru");
+  const nowBtn = document.getElementById("clk-now-btn");
+  const slowBtn = document.getElementById("clk-speak-slow");
+  const normBtn = document.getElementById("clk-speak-norm");
+
+  if (!ticksGroup || !hourHand || !minuteHand || !hourSelect || !minuteSelect) return;
+
+  // Рисуем деления и цифры 1..12 на циферблате
+  for (let i = 0; i < 60; i++) {
+    const angleDeg = i * 6;
+    const rad = ((angleDeg - 90) * Math.PI) / 180;
+    const isHour = i % 5 === 0;
+    const rOuter = 91;
+    const rInner = isHour ? 81 : 86;
+
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", (rInner * Math.cos(rad)).toFixed(1));
+    line.setAttribute("y1", (rInner * Math.sin(rad)).toFixed(1));
+    line.setAttribute("x2", (rOuter * Math.cos(rad)).toFixed(1));
+    line.setAttribute("y2", (rOuter * Math.sin(rad)).toFixed(1));
+    line.setAttribute("class", isHour ? "clk-tick-major" : "clk-tick-minor");
+    ticksGroup.appendChild(line);
+
+    if (isHour) {
+      const hourNum = i / 5 === 0 ? 12 : i / 5;
+      const rText = 67;
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", (rText * Math.cos(rad)).toFixed(1));
+      text.setAttribute("y", (rText * Math.sin(rad) + 4.5).toFixed(1));
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("class", "clk-num");
+      text.textContent = String(hourNum);
+      ticksGroup.appendChild(text);
+    }
+  }
+
+  for (let h = 0; h < 24; h++) {
+    const opt = document.createElement("option");
+    opt.value = String(h);
+    opt.textContent = `${String(h).padStart(2, "0")}:00`;
+    hourSelect.appendChild(opt);
+  }
+
+  for (let m = 0; m < 60; m++) {
+    const opt = document.createElement("option");
+    opt.value = String(m);
+    opt.textContent = `${String(m).padStart(2, "0")} мин`;
+    minuteSelect.appendChild(opt);
+  }
+
+  let currentPhraseKo = "";
+
+  function updateClock(hour24, minute, shouldSpeak = false) {
+    const h = ((Number(hour24) % 24) + 24) % 24;
+    const m = ((Number(minute) % 60) + 60) % 60;
+
+    hourSelect.value = String(h);
+    minuteSelect.value = String(m);
+
+    // Поворот стрелок (часовая стрелка плавно сдвигается с учётом минут)
+    const hour12 = h % 12 === 0 ? 12 : h % 12;
+    const minAngle = m * 6;
+    const hourAngle = (h % 12) * 30 + m * 0.5;
+
+    minuteHand.style.transform = `rotate(${minAngle}deg)`;
+    hourHand.style.transform = `rotate(${hourAngle}deg)`;
+
+    const hh = String(h).padStart(2, "0");
+    const mm = String(m).padStart(2, "0");
+    if (digitalEl) digitalEl.textContent = `${hh}:${mm}`;
+
+    const period = getPeriodPrefix(h);
+    const hourData = KOR_HOUR_WORD[hour12];
+    const minData = minuteToKorean(m);
+
+    const krText = `${period.kr}${hourData.kr} 시${minData.kr ? " " + minData.kr : ""}이에요`.trim();
+    const pronText = `[${period.pron}${hourData.pron} си${minData.pron ? " " + minData.pron : ""}-и-е-ё]`;
+    const ruText = `${Number(hh)}:${mm} ${period.ru} (вежливо)`;
+
+    currentPhraseKo = krText;
+    if (krEl) krEl.textContent = krText;
+    if (pronEl) pronEl.textContent = pronText;
+    if (ruEl) ruEl.textContent = ruText;
+
+    if (shouldSpeak) {
+      speakTimeKo(currentPhraseKo, 0.92);
+    }
+  }
+
+  hourSelect.addEventListener("change", () => updateClock(hourSelect.value, minuteSelect.value, true));
+  minuteSelect.addEventListener("change", () => updateClock(hourSelect.value, minuteSelect.value, true));
+
+  document.querySelectorAll(".clk-presets .clk-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      updateClock(btn.dataset.h, btn.dataset.m, true);
+    });
+  });
+
+  if (nowBtn) {
+    nowBtn.addEventListener("click", () => {
+      const now = new Date();
+      updateClock(now.getHours(), now.getMinutes(), true);
+    });
+  }
+
+  if (slowBtn) {
+    slowBtn.addEventListener("click", () => speakTimeKo(currentPhraseKo, 0.72));
+  }
+
+  if (normBtn) {
+    normBtn.addEventListener("click", () => speakTimeKo(currentPhraseKo, 0.95));
+  }
+
+  updateClock(9, 15, false);
+}
+
+initClockTrainer();
