@@ -1451,6 +1451,22 @@
       overflow-wrap: anywhere;
     }
 
+    .ct-breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+    }
+
+    .ct-breakdown-row span {
+      min-width: 0;
+    }
+
+    .ct-breakdown-speak {
+      flex: 0 0 auto;
+    }
+
     .ct-note {
       min-height: 1.2em;
       color: var(--warn);

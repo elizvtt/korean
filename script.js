@@ -4,7 +4,7 @@ import {
   TOPIC_CARDS,
   VERBS_100_RAW,
   ALL_CARDS
-} from "./data/vocabulary.js";
+} from "./data/vocabulary.js?v=20261213.2";
 import {
   SINO_DIGITS,
   SINO_PRO,
@@ -12,9 +12,9 @@ import {
   COUNTERS,
   USAGE_EXAMPLES,
   MATCH_PAIRS
-} from "./data/numerals.js";
-import { LESSON_QUIZZES } from "./data/quizzes.js";
-import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
+} from "./data/numerals.js?v=20261213.2";
+import { LESSON_QUIZZES } from "./data/quizzes.js?v=20261213.2";
+import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.2";
 
 (() => {
 
@@ -430,6 +430,10 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                         <tr><td>3</td><td><strong>삼</strong></td><td>сам</td><td><button class="btn-sm" onclick="numeralsModule.say('삼')">🔊</button></td></tr>
                         <tr><td>4</td><td><strong>사</strong></td><td>са</td><td><button class="btn-sm" onclick="numeralsModule.say('사')">🔊</button></td></tr>
                         <tr><td>5</td><td><strong>오</strong></td><td>о</td><td><button class="btn-sm" onclick="numeralsModule.say('오')">🔊</button></td></tr>
+                        <tr><td>6</td><td><strong>육</strong></td><td>юк</td><td><button class="btn-sm" onclick="numeralsModule.say('육')">🔊</button></td></tr>
+                        <tr><td>7</td><td><strong>칠</strong></td><td>чхиль</td><td><button class="btn-sm" onclick="numeralsModule.say('칠')">🔊</button></td></tr>
+                        <tr><td>8</td><td><strong>팔</strong></td><td>пхаль</td><td><button class="btn-sm" onclick="numeralsModule.say('팔')">🔊</button></td></tr>
+                        <tr><td>9</td><td><strong>구</strong></td><td>ку</td><td><button class="btn-sm" onclick="numeralsModule.say('구')">🔊</button></td></tr>
                         <tr><td>10</td><td><strong>십</strong></td><td>сип</td><td><button class="btn-sm" onclick="numeralsModule.say('십')">🔊</button></td></tr>
                         <tr><td>100</td><td><strong>백</strong></td><td>пэк</td><td><button class="btn-sm" onclick="numeralsModule.say('백')">🔊</button></td></tr>
                         <tr><td>1 000</td><td><strong>천</strong></td><td>чхон</td><td><button class="btn-sm" onclick="numeralsModule.say('천')">🔊</button></td></tr>
@@ -451,6 +455,10 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
                         <tr><td>3</td><td><strong>셋</strong></td><td><strong>세</strong> [се]</td><td><button class="btn-sm" onclick="numeralsModule.say('셋')">🔊</button></td></tr>
                         <tr><td>4</td><td><strong>넷</strong></td><td><strong>네</strong> [не]</td><td><button class="btn-sm" onclick="numeralsModule.say('넷')">🔊</button></td></tr>
                         <tr><td>5</td><td><strong>다섯</strong></td><td><strong>다섯</strong> [та-сот]</td><td><button class="btn-sm" onclick="numeralsModule.say('다섯')">🔊</button></td></tr>
+                        <tr><td>6</td><td><strong>여섯</strong></td><td><strong>여섯</strong> [ё-сот]</td><td><button class="btn-sm" onclick="numeralsModule.say('여섯')">🔊</button></td></tr>
+                        <tr><td>7</td><td><strong>일곱</strong></td><td><strong>일곱</strong> [иль-гоп]</td><td><button class="btn-sm" onclick="numeralsModule.say('일곱')">🔊</button></td></tr>
+                        <tr><td>8</td><td><strong>여덟</strong></td><td><strong>여덟</strong> [ё-доль]</td><td><button class="btn-sm" onclick="numeralsModule.say('여덟')">🔊</button></td></tr>
+                        <tr><td>9</td><td><strong>아홉</strong></td><td><strong>아홉</strong> [а-хоп]</td><td><button class="btn-sm" onclick="numeralsModule.say('아홉')">🔊</button></td></tr>
                         <tr><td>10</td><td><strong>열</strong></td><td><strong>열</strong> [ёль]</td><td><button class="btn-sm" onclick="numeralsModule.say('열')">🔊</button></td></tr>
                         <tr><td>20</td><td><strong>스물</strong></td><td><strong>스무</strong> [сы-му]</td><td><button class="btn-sm" onclick="numeralsModule.say('스물')">🔊</button></td></tr>
                         <tr><td>30</td><td><strong>서른</strong></td><td><strong>서른</strong> [со-рын]</td><td><button class="btn-sm" onclick="numeralsModule.say('서른')">🔊</button></td></tr>
@@ -633,11 +641,50 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               }
             }
 
+            function speakText(text, rate = 0.95) {
+              if (!("speechSynthesis" in window)) {
+                document.getElementById("ct-note-out").textContent = "Озвучка не поддерживается в этом браузере.";
+                return;
+              }
+              window.speechSynthesis.cancel();
+              const utterance = new SpeechSynthesisUtterance(text);
+              utterance.lang = "ko-KR";
+              utterance.rate = rate;
+              window.speechSynthesis.speak(utterance);
+            }
+
+            function renderBreakdown(breakdown) {
+              const host = document.getElementById("ct-breakdown-out");
+              host.replaceChildren();
+              if (!breakdown) return;
+              if (typeof breakdown === "string") {
+                host.textContent = breakdown;
+                return;
+              }
+              breakdown.forEach((part) => {
+                const row = document.createElement("div");
+                row.className = "ct-breakdown-row";
+                const explanation = document.createElement("span");
+                explanation.textContent = `${part.label}: ${part.explanation}`;
+                row.appendChild(explanation);
+                if (part.speak) {
+                  const button = document.createElement("button");
+                  button.type = "button";
+                  button.className = "btn-sm ct-breakdown-speak";
+                  button.textContent = "🔊";
+                  button.setAttribute("aria-label", `Озвучить: ${part.label}`);
+                  button.addEventListener("click", () => speakText(part.speak));
+                  row.appendChild(button);
+                }
+                host.appendChild(row);
+              });
+            }
+
             function showResult(kr, pron, ru, note = "", breakdown = "") {
               document.getElementById("ct-kr-out").textContent = kr;
               document.getElementById("ct-pron-out").textContent = pron ? `[${pron}]` : "";
               document.getElementById("ct-ru-out").textContent = ru;
-              document.getElementById("ct-breakdown-out").textContent = breakdown;
+              renderBreakdown(breakdown);
               document.getElementById("ct-note-out").textContent = note;
             }
 
@@ -656,17 +703,32 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               const kr = `${yearData.kr}년 ${monthData.kr} ${dayData.kr}일${weekdayData ? ` ${weekdayInput.value}` : ""}`;
               const pron = `${yearData.pron}-нён ${monthData.pron} ${datePronunciations[day - 1]}${weekdayData ? ` ${weekdayData.pron}` : ""}`;
               const parts = [weekdayData && weekdayData.ru, `${day} ${monthData.ru} ${year} года`].filter(Boolean);
-              const monthBreakdown = month === 6
-                ? "유월 — особое чтение 6월 (не 육월)"
-                : month === 10
-                  ? "시월 — особое чтение 10월 (не 십월)"
-                  : `${monthData.kr} = ${explainSinoNumber(month)} + 월`;
               const breakdown = [
-                `Год: ${yearData.kr}년 = ${explainSinoNumber(year)} + 년`,
-                `Месяц: ${monthBreakdown}`,
-                `Число: ${dayData.kr}일 = ${explainSinoNumber(day)} + 일`,
-                weekdayData && `${weekdayInput.value} — ${weekdayData.ru.toLowerCase()}`
-              ].filter(Boolean).join("; ");
+                {
+                  label: "Год",
+                  explanation: `${yearData.kr}년 = ${explainSinoNumber(year)} + 년`,
+                  speak: `${yearData.kr}년`
+                },
+                {
+                  label: "Месяц",
+                  explanation: month === 6
+                    ? "유월 — особое чтение 6월 (не 육월)"
+                    : month === 10
+                      ? "시월 — особое чтение 10월 (не 십월)"
+                      : `${monthData.kr} = ${explainSinoNumber(month)} + 월`,
+                  speak: monthData.kr
+                },
+                {
+                  label: "Число",
+                  explanation: `${dayData.kr}일 = ${explainSinoNumber(day)} + 일`,
+                  speak: `${dayData.kr}일`
+                },
+                weekdayData && {
+                  label: "День недели",
+                  explanation: `${weekdayInput.value} — ${weekdayData.ru.toLowerCase()}`,
+                  speak: weekdayInput.value
+                }
+              ].filter(Boolean);
               showResult(kr, pron, parts.join(", "), monthData.note || "", breakdown);
             }
 
@@ -764,20 +826,16 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               document.getElementById(id).addEventListener("click", () => {
                 const text = document.getElementById("ct-kr-out").textContent;
                 if (!text) return;
-                if (!("speechSynthesis" in window)) {
-                  document.getElementById("ct-note-out").textContent = "Озвучка не поддерживается в этом браузере.";
-                  return;
-                }
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = "ko-KR";
-                utterance.rate = rate;
-                window.speechSynthesis.speak(utterance);
+                speakText(text, rate);
               });
             });
 
+            const today = new Date();
+            yearInput.value = String(today.getFullYear());
+            monthInput.value = String(today.getMonth() + 1);
             fillDays(false);
-            dayInput.value = "12";
+            dayInput.value = String(today.getDate());
+            fillDays(true);
             render();
             return { render };
           })();
@@ -886,8 +944,18 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             renderCards();
           }
 
+          function applySelectedStyleToCards() {
+            if (state.selectedStyle === "all") return;
+            getAllCards().forEach((card) => {
+              if (card.forms[state.selectedStyle]) {
+                state.selectedRegs[card.id] = state.selectedStyle;
+              }
+            });
+          }
+
           function onStyleFilterChange() {
             state.selectedStyle = document.getElementById("styleFilter").value;
+            applySelectedStyleToCards();
             saveState();
             renderCards();
           }
@@ -1317,6 +1385,7 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
               state.verbIdx = Number(d.verbIdx) || 0;
               state.theme = d.theme === "light" ? "light" : "dark";
               document.body.classList.toggle("light", state.theme === "light");
+              applySelectedStyleToCards();
               saveState();
               renderCards();
               renderVerbStage();
@@ -1351,6 +1420,7 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
             document.getElementById("styleFilter").value = state.selectedStyle;
             document.getElementById("pronToggleBtn").textContent = state.showPron ? "ABC: ВКЛ" : "ABC: СКРЫТО";
             document.getElementById("onlyUnlearnedBtn").textContent = state.onlyUnlearned ? "Только невыученные: ВКЛ" : "Только невыученные: ВЫКЛ";
+            applySelectedStyleToCards();
             saveState();
             renderCards();
             renderVerbStage();
@@ -1360,6 +1430,7 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js";
           }
 
           loadState();
+          applySelectedStyleToCards();
           renderCategories();
           renderCustomCategoryOptions();
           renderCards();
