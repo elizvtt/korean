@@ -1554,7 +1554,7 @@ export const TOPIC_CARDS = [
     forms: {
       neutral: {
         kr: "시간",
-        pron: "си-ган",
+        pron: "щи-ган",
         ru: "Время / Час (длительность)",
         tip: "한 시간 — один час (длительность)."
       }
@@ -1568,7 +1568,7 @@ export const TOPIC_CARDS = [
     forms: {
       neutral: {
         kr: "시 / 분",
-        pron: "си / пун",
+        pron: "щи / пун",
         ru: "Час (время на часах) / Минута",
         tip: "지금 세 시 십 분이에요 — Сейчас 3:10."
       }

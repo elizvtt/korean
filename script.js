@@ -4,7 +4,7 @@ import {
   TOPIC_CARDS,
   VERBS_100_RAW,
   ALL_CARDS
-} from "./data/vocabulary.js?v=20261213.9";
+} from "./data/vocabulary.js?v=20261213.11";
 import {
   SINO_DIGITS,
   SINO_PRO,
@@ -12,9 +12,9 @@ import {
   COUNTERS,
   USAGE_EXAMPLES,
   MATCH_PAIRS
-} from "./data/numerals.js?v=20261213.9";
-import { LESSON_QUIZZES } from "./data/quizzes.js?v=20261213.9";
-import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.9";
+} from "./data/numerals.js?v=20261213.11";
+import { LESSON_QUIZZES } from "./data/quizzes.js?v=20261213.11";
+import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.11";
 
 (() => {
 
@@ -242,16 +242,16 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.9";
               const proParts = [];
 
               if (th > 0) {
-                krParts.push((th === 1 && omitLeadingOne ? "" : SINO_DIGITS[th]) + "천");
-                proParts.push((th === 1 && omitLeadingOne ? "" : SINO_PRO[th] + "-") + "чхон");
+                krParts.push((th === 1 ? "" : SINO_DIGITS[th]) + "천");
+                proParts.push((th === 1 ? "" : SINO_PRO[th] + "-") + "чхон");
               }
               if (hu > 0) {
-                krParts.push((hu === 1 && omitLeadingOne ? "" : SINO_DIGITS[hu]) + "백");
-                proParts.push((hu === 1 && omitLeadingOne ? "" : SINO_PRO[hu] + "-") + "пэк");
+                krParts.push((hu === 1 ? "" : SINO_DIGITS[hu]) + "백");
+                proParts.push((hu === 1 ? "" : SINO_PRO[hu] + "-") + "пэк");
               }
               if (te > 0) {
-                krParts.push((te === 1 && omitLeadingOne ? "" : SINO_DIGITS[te]) + "십");
-                proParts.push((te === 1 && omitLeadingOne ? "" : SINO_PRO[te] + "-") + "сип");
+                krParts.push((te === 1 ? "" : SINO_DIGITS[te]) + "십");
+                proParts.push((te === 1 ? "" : SINO_PRO[te] + "-") + "сип");
               }
               if (on > 0) {
                 krParts.push(SINO_DIGITS[on]);
@@ -539,9 +539,9 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.9";
               7: { kr: "칠월", pron: "чхи-руоль", ru: "июля" },
               8: { kr: "팔월", pron: "пха-руоль", ru: "августа" },
               9: { kr: "구월", pron: "ку-уоль", ru: "сентября" },
-              10: { kr: "시월", pron: "си-уоль", ru: "октября", note: "Исключение: 10월 читается 시월, а не 십월." },
-              11: { kr: "십일월", pron: "си-би-руоль", ru: "ноября" },
-              12: { kr: "십이월", pron: "си-би-уоль", ru: "декабря" }
+              10: { kr: "시월", pron: "щи-уоль", ru: "октября", note: "Исключение: 10월 читается 시월, а не 십월." },
+              11: { kr: "십일월", pron: "щи-би-руоль", ru: "ноября" },
+              12: { kr: "십이월", pron: "щи-би-уоль", ru: "декабря" }
             };
             const monthWheelItems = [
               { m: 1, kr: "1월", pron: "и-руоль", ru: "Январь", emoji: "❄️", season: "winter", note: "Обычное чтение: 일 (1) + 월 (месяц)." },
@@ -553,9 +553,9 @@ import { GRAMMAR_6WEEKS_FULL } from "./data/topik.js?v=20261213.9";
               { m: 7, kr: "7월", pron: "чхи-руоль", ru: "Июль", emoji: "🏖️", season: "summer", note: "Патхим ㄹ в 칠 переносится на 월 → [치루올]." },
               { m: 8, kr: "8월", pron: "пха-руоль", ru: "Август", emoji: "🍉", season: "summer", note: "Патхим ㄹ в 팔 переносится на 월 → [파루올]." },
               { m: 9, kr: "9월", pron: "ку-уоль", ru: "Сентябрь", emoji: "🍂", season: "autumn", note: "Обычное чтение: 구 (9) + 월." },
-              { m: 10, kr: "10월", pron: "си-уоль", ru: "Октябрь", emoji: "🍁", season: "autumn", note: "Исключение: пишется 10월, но читается как 시월 (без патхима ㅂ)." },
-              { m: 11, kr: "11월", pron: "си-би-руоль", ru: "Ноябрь", emoji: "🌧️", season: "autumn", note: "십일 (11) + 월 связываются → [시비루올]." },
-              { m: 12, kr: "12월", pron: "си-би-уоль", ru: "Декабрь", emoji: "🎄", season: "winter", note: "십이 (12) + 월 связываются → [시비우올]." }
+              { m: 10, kr: "10월", pron: "щи-уоль", ru: "Октябрь", emoji: "🍁", season: "autumn", note: "Исключение: пишется 10월, но читается как 시월 (без патхима ㅂ)." },
+              { m: 11, kr: "11월", pron: "щи-би-руоль", ru: "Ноябрь", emoji: "🌧️", season: "autumn", note: "십일 (11) + 월 связываются → [시비루올]." },
+              { m: 12, kr: "12월", pron: "щи-би-уоль", ru: "Декабрь", emoji: "🎄", season: "winter", note: "십이 (12) + 월 связываются → [시비우올]." }
             ];
             const weekdayStripItems = [
               { id: "mon", kr: "월요일", pron: "уо-рё-иль", ru: "Понедельник", emoji: "🌙", note: "월 (Луна/месяц) + 요일 (день недели)." },
@@ -2671,7 +2671,7 @@ export function initClockTrainer() {
     const minData = minuteToKorean(m);
 
     const krText = `${period.kr}${hourData.kr} 시${minData.kr ? " " + minData.kr : ""}이에요`.trim();
-    const pronText = `[${period.pron}${hourData.pron} си${minData.pron ? " " + minData.pron : ""}-и-е-ё]`;
+    const pronText = `[${period.pron}${hourData.pron} щи${minData.pron ? " " + minData.pron : ""}-и-е-ё]`;
     const ruText = `${Number(hh)}:${mm} ${period.ru} (вежливо)`;
 
     currentPhraseKo = krText;
